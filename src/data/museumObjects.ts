@@ -1,0 +1,133 @@
+export interface MuseumObjectItem {
+  id: string;
+  name: string;
+  subtitle: string;
+  story: string;
+  era: string;
+  reaction: string;
+  recommendedFor?: string[];
+  colorAccent: string;
+}
+
+export const MUSEUM_OBJECTS: MuseumObjectItem[] = [
+  {
+    id: 'guitar-pick',
+    name: 'Guitar pick',
+    subtitle: 'Play the whole chorus.',
+    story: 'Worn tortoiseshell edges beside a chord sheet missing only the final bridge measure.',
+    era: 'UNFINISHED TRACK',
+    reaction: 'Ah, unfinished music! I was wondering who that belonged to.',
+    recommendedFor: ['creator', 'dreamer'],
+    colorAccent: '#FF9635',
+  },
+  {
+    id: 'recipe-card',
+    name: 'Recipe card',
+    subtitle: 'Cook with Ajji.',
+    story: 'Cardamom-stained index card reading: "Temper mustard seeds slow, then taste Ajji\'s lemon rice."',
+    era: 'KITCHEN KEEPSAKE',
+    reaction: "An hour for Ajji's lemon rice? Save me a spoonful!",
+    recommendedFor: ['connector'],
+    colorAccent: '#D4A64E',
+  },
+  {
+    id: 'ceramic-cup',
+    name: 'Ceramic cup',
+    subtitle: "Drink your tea while it's hot.",
+    story: 'Warm speckled stoneware meant to be held with both hands while the rain settles outside.',
+    era: 'EAST WINDOW',
+    reaction: 'Warm tea with nowhere to rush—now that sounds mighty peaceful.',
+    recommendedFor: ['restorer'],
+    colorAccent: '#B87333',
+  },
+  {
+    id: 'circuit-sketch',
+    name: 'Circuit sketch',
+    subtitle: 'Build your first prototype.',
+    story: 'Graph-paper schematic with item one crossed off and room for a working v0.1 before dawn.',
+    era: 'WORKBENCH',
+    reaction: 'Every great invention starts somewhere. How about tonight?',
+    recommendedFor: ['creator', 'explorer'],
+    colorAccent: '#FF9635',
+  },
+  {
+    id: 'paintbrush',
+    name: 'Paintbrush',
+    subtitle: 'Finish the painting.',
+    story: 'Sable bristles waiting beside an easel covered only in sky blue and a horizon sketch.',
+    era: 'STUDIO CORNER',
+    reaction: 'One quiet hour of brushstrokes can bring a whole canvas to life!',
+    recommendedFor: ['creator', 'dreamer'],
+    colorAccent: '#D4A64E',
+  },
+  {
+    id: 'camera',
+    name: 'Camera',
+    subtitle: 'Capture the world.',
+    story: 'Mechanical rangefinder loaded with twelve unexposed frames of midnight streetlamps.',
+    era: 'SHUTTER LOG',
+    reaction: "Every shutter click freezes a second—you've got sixty minutes of 'em!",
+    recommendedFor: ['explorer'],
+    colorAccent: '#B87333',
+  },
+  {
+    id: 'running-shoe',
+    name: 'Running shoe',
+    subtitle: 'Take the longer route.',
+    story: 'Laced and waiting by the door for an unhurried midnight walk or steady lap under calm stars.',
+    era: 'OPEN ROAD',
+    reaction: 'No pace clock tonight, sugar—just steady breath and open pavement.',
+    recommendedFor: ['restorer', 'explorer'],
+    colorAccent: '#FF9635',
+  },
+  {
+    id: 'book',
+    name: 'Book',
+    subtitle: 'Read one more chapter.',
+    story: 'A brass bookmark resting on page 142 of a novel put down three weeks ago.',
+    era: 'NIGHTSTAND',
+    reaction: 'Go on, turn the page—no alarm is tapping its foot at you tonight.',
+    recommendedFor: ['dreamer', 'restorer'],
+    colorAccent: '#D4A64E',
+  },
+  {
+    id: 'passport',
+    name: 'Passport',
+    subtitle: 'Plan your next adventure.',
+    story: 'Folded rail maps and penciled margins mapping coastal towns you swore you would see.',
+    era: 'ROUTE LEDGER',
+    reaction: 'Oh, I do love an itinerary that ignores ordinary schedules!',
+    recommendedFor: ['explorer', 'dreamer'],
+    colorAccent: '#B87333',
+  },
+  {
+    id: 'old-photograph',
+    name: 'Old photograph',
+    subtitle: 'Call someone you miss.',
+    story: 'Slightly faded print tucked into a drawer, reminding you whose voice you want to hear.',
+    era: 'SHARED MEMORY',
+    reaction: "Pick up that phone, darlin'—the best hours are the ones shared.",
+    recommendedFor: ['connector'],
+    colorAccent: '#D4A64E',
+  },
+  {
+    id: 'pillow',
+    name: 'Pillow',
+    subtitle: 'Rest without feeling guilty.',
+    story: 'Cool linen resting in quiet moonlight where productivity metrics are strictly barred.',
+    era: 'QUIET HARBOR',
+    reaction: 'Rest is a perfectly wonderful way to spend time, you know.',
+    recommendedFor: ['restorer'],
+    colorAccent: '#F4E7CE',
+  },
+  {
+    id: 'empty-notebook',
+    name: 'Empty notebook',
+    subtitle: 'Start the dream you keep postponing.',
+    story: 'Fresh cream-laid paper bound in deep green cloth, open cleanly to page one.',
+    era: 'PAGE ONE',
+    reaction: 'Nothing beats a crisp blank page with sixty extra minutes ahead of it!',
+    recommendedFor: ['dreamer', 'creator'],
+    colorAccent: '#FF9635',
+  },
+];
