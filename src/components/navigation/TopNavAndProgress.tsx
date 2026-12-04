@@ -19,13 +19,14 @@ export const CHAPTER_LINKS = [
   { id: 'beyond-midnight-chapter', num: '02', title: 'Beyond Midnight' },
   { id: 'cabinet-chapter', num: '03', title: 'Interactive 3D Cabinet' },
   { id: 'world-chapter', num: '04', title: 'A World Between Seconds' },
-  { id: 'time-mirror-chapter', num: '05', title: 'The Time Mirror' },
-  { id: 'museum-chapter', num: '06', title: 'Museum of Unfinished Dreams' },
-  { id: 'quiz-chapter', num: '07', title: 'Time Personality' },
-  { id: 'architect-chapter', num: '08', title: '60-Minute Architect' },
-  { id: 'future-simulator-chapter', num: '09', title: 'Your Future in Extra Hours' },
-  { id: 'letter-chapter', num: '10', title: 'Letter to Tomorrow' },
-  { id: 'claim-chapter', num: '11', title: 'Claim Your 25th Hour' },
+  { id: 'rules-possibilities-chapter', num: '05', title: 'Rules, Possibilities & Calculator' },
+  { id: 'time-mirror-chapter', num: '06', title: 'The Time Mirror' },
+  { id: 'museum-chapter', num: '07', title: 'Museum of Unfinished Dreams' },
+  { id: 'quiz-chapter', num: '08', title: 'Time Personality' },
+  { id: 'architect-chapter', num: '09', title: '60-Minute Architect' },
+  { id: 'future-simulator-chapter', num: '10', title: 'Your Future in Extra Hours' },
+  { id: 'letter-chapter', num: '11', title: 'Letter to Tomorrow' },
+  { id: 'claim-chapter', num: '12', title: 'Claim Your 25th Hour' },
 ];
 
 interface TopNavProps {
@@ -135,7 +136,7 @@ export function TopNavAndProgress({ introOpen, onReplayIntro }: TopNavProps) {
 
               {chaptersOpen && !introOpen && (
                 <div className="nav-dropdown-panel" role="region" aria-label="Chapter directory">
-                  <div className="nav-dropdown-title">BUREAU CHAPTERS (01–11)</div>
+                  <div className="nav-dropdown-title">BUREAU CHAPTERS (01–12)</div>
                   <ul className="nav-chapter-list">
                     {CHAPTER_LINKS.map((ch, idx) => (
                       <li key={ch.id}>

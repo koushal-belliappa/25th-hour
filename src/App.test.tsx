@@ -110,8 +110,49 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
     expect(screen.getByText(/WORLD FROZEN · 24:00–25:00/i)).toBeInTheDocument();
 
     // Rules & Possibilities floating glassmorphic cards with corner holograms
-    expect(document.querySelectorAll('.rule-corner-holo').length).toBeGreaterThanOrEqual(2);
-    expect(document.querySelectorAll('.glass-rule-card').length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelectorAll('.rule-corner-holo').length).toBeGreaterThanOrEqual(5);
+    expect(document.querySelectorAll('.glass-rule-card').length).toBeGreaterThanOrEqual(5);
+
+    // 5 Golden Temporal Rules intro & stern V-brow consequence hover/click
+    expect(screen.getByText(/step off the approved path, and you'll create a nasty nexus event/i)).toBeInTheDocument();
+    expect(screen.getByText(/Use It or Lose It/i)).toBeInTheDocument();
+    expect(screen.getByText(/Zero Temporal Interference/i)).toBeInTheDocument();
+    expect(screen.getByText(/Strictly Solo — Unless Synchronized/i)).toBeInTheDocument();
+    expect(screen.getByText(/No Commercial Hustle Overload/i)).toBeInTheDocument();
+    expect(screen.getByText(/Physical Aging Stays Paused/i)).toBeInTheDocument();
+
+    const ruleOneCard = screen.getByText(/Use It or Lose It/i).closest('article')!;
+    fireEvent.click(ruleOneCard);
+    expect(screen.getByText(/STERN PROTOCOL CHECK · RULE #01/i)).toBeInTheDocument();
+    expect(ruleOneCard.querySelector('[data-stern="true"]')).toBeInTheDocument();
+
+    // 4-tab Possibilities Showcase updates Miss Minutes props & schedule preview
+    expect(document.querySelector('.prop-stage-badge')).toHaveTextContent(/Prop Equipped: Reading Glasses/i);
+    expect(document.querySelector('[data-prop="glasses"]')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /2\. Pure, Guilt-Free Rest/i }));
+    expect(document.querySelector('.prop-stage-badge')).toHaveTextContent(/Prop Equipped: Steaming Mug/i);
+    expect(document.querySelector('[data-prop="mug"]')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /3\. Synchronized Loved Ones/i }));
+    expect(document.querySelector('.prop-stage-badge')).toHaveTextContent(/Prop Equipped: Sync Headphones/i);
+    expect(document.querySelector('[data-prop="headphones"]')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /4\. Forgotten Dreams & Hobbies/i }));
+    expect(document.querySelector('.prop-stage-badge')).toHaveTextContent(/Prop Equipped: Artist Paintbrush/i);
+    expect(document.querySelector('[data-prop="paintbrush"]')).toBeInTheDocument();
+
+    // Interactive 25th Hour Calculator default (60 min/day) & dynamic activity/slider updates
+    expect(screen.getByText('7 Extra Hours')).toBeInTheDocument();
+    expect(screen.getByText('30 Extra Hours')).toBeInTheDocument();
+    expect(screen.getByText('365 Extra Hours')).toBeInTheDocument();
+    expect(screen.getByText(/15\.2 full extra days added to your year!/i)).toBeInTheDocument();
+    expect(screen.getByText(/That's over two whole bonus weeks of life/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reading' }));
+    fireEvent.change(screen.getByRole('slider', { name: /Daily extra minutes committed/i }), {
+      target: { value: '30' },
+    });
+    expect(screen.getByText('3.5 Extra Hours')).toBeInTheDocument();
+    expect(screen.getByText('15 Extra Hours')).toBeInTheDocument();
+    expect(screen.getByText('182.5 Extra Hours')).toBeInTheDocument();
 
     // Chapter 5 Time Mirror scenarios & divider
     fireEvent.click(screen.getByRole('tab', { name: 'Artist' }));

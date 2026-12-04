@@ -1,4 +1,4 @@
-import { MissMinutesAnimationState } from '../../scenes/MissMinutes/MissMinutes3D';
+import { MissMinutesAnimationState, MissMinutesProp } from '../../scenes/MissMinutes/MissMinutes3D';
 
 interface MissMinutesFallbackProps {
   animationState?: MissMinutesAnimationState;
@@ -8,6 +8,7 @@ interface MissMinutesFallbackProps {
   compact?: boolean;
   crtMonitor?: boolean;
   stern?: boolean;
+  prop?: MissMinutesProp;
 }
 
 export function MissMinutesFallback({
@@ -18,6 +19,7 @@ export function MissMinutesFallback({
   compact = false,
   crtMonitor = false,
   stern = false,
+  prop = 'none',
 }: MissMinutesFallbackProps) {
   const isWave =
     animationState === 'Waving' ||
@@ -38,6 +40,8 @@ export function MissMinutesFallback({
     <svg
       viewBox={compact ? '26 26 168 168' : '0 0 220 264'}
       className={`${className} ${crtMonitor ? 'tva-crt-phosphor-svg' : ''}`}
+      data-stern={isStern ? 'true' : 'false'}
+      data-prop={prop}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={!label}
@@ -163,7 +167,7 @@ export function MissMinutesFallback({
       })}
 
       {/* Central Black Clock Hands Doubling as Expressive Eyebrows / Pointers */}
-      <g transform="translate(110, 92)">
+      <g transform={`translate(110, ${isStern ? 88 : 92})`}>
         <g transform={`rotate(${hourAngleDeg})`}>
           <path d="M-2.2 0 L-1.6 -26 L-5 -26 L0 -36 L5 -26 L1.6 -26 L2.2 0 Z" fill="#2b1d16" />
         </g>
@@ -172,6 +176,27 @@ export function MissMinutesFallback({
         </g>
         <circle cx="0" cy="0" r="4.5" fill="#ffb703" stroke="#2b1d16" strokeWidth="2" />
       </g>
+
+      {/* Outfit / Category Prop: Tiny Reading Glasses */}
+      {prop === 'glasses' && (
+        <g stroke="#d4a64e" strokeWidth="2.8" fill="rgba(255, 229, 180, 0.24)">
+          <circle cx="90" cy="96" r="16" />
+          <circle cx="130" cy="96" r="16" />
+          <path d="M106 96 Q110 92 114 96" fill="none" />
+          <line x1="69" y1="92" x2="74" y2="95" />
+          <line x1="146" y1="95" x2="151" y2="92" />
+        </g>
+      )}
+
+      {/* Outfit / Category Prop: Retro TVA Headphones */}
+      {prop === 'headphones' && (
+        <g>
+          <path d="M38 112 A 72 72 0 0 1 182 112" fill="none" stroke="#2b1d16" strokeWidth="7" strokeLinecap="round" />
+          <path d="M40 110 A 70 70 0 0 1 180 110" fill="none" stroke="#d4a64e" strokeWidth="2.2" strokeLinecap="round" />
+          <rect x="30" y="96" width="13" height="28" rx="6" fill="#d4a64e" stroke="#2b1d16" strokeWidth="2.2" />
+          <rect x="177" y="96" width="13" height="28" rx="6" fill="#d4a64e" stroke="#2b1d16" strokeWidth="2.2" />
+        </g>
+      )}
 
       {/* Expressive Mouth: Wide Cheerful Smile + White Teeth + Red Tongue vs Tight Flat Displeased Line */}
       {isMouthOpen ? (
@@ -199,6 +224,20 @@ export function MissMinutesFallback({
             fill="none"
           />
           <g transform={isWave ? 'translate(194, 48) rotate(18)' : 'translate(194, 166) rotate(-12)'}>
+            {prop === 'mug' && (
+              <g transform="translate(8, -22) rotate(-16)">
+                <rect x="-10" y="0" width="20" height="22" rx="3" fill="#ffe5b4" stroke="#2b1d16" strokeWidth="2.2" />
+                <path d="M10 5 Q17 5 17 11 Q17 17 10 17" fill="none" stroke="#2b1d16" strokeWidth="2.2" />
+                <path d="M-4 -4 Q-6 -11 -2 -15 M4 -4 Q2 -11 6 -15" fill="none" stroke="#ff9e00" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            )}
+            {prop === 'paintbrush' && (
+              <g transform="translate(6, -24) rotate(24)">
+                <rect x="-2.5" y="-6" width="5" height="32" rx="2" fill="#b87333" stroke="#2b1d16" strokeWidth="1.6" />
+                <rect x="-3" y="-12" width="6" height="7" fill="#d4a64e" stroke="#2b1d16" strokeWidth="1.4" />
+                <path d="M-4 -12 Q0 -25 4 -12 Z" fill="#ff6b00" stroke="#2b1d16" strokeWidth="1.5" />
+              </g>
+            )}
             <ellipse cx="0" cy="0" rx="15" ry="13" fill="#ffffff" stroke="#2b1d16" strokeWidth="2.4" />
             <path d="M-6 -6 L-4 4 M0 -7 L0 5 M6 -6 L4 4" stroke="#2b1d16" strokeWidth="2" strokeLinecap="round" />
           </g>
@@ -221,13 +260,22 @@ export function MissMinutesFallback({
 /** Miniature 3D-tilting Hologram Miss Minutes standing on a corner brass projector pad */
 export function RuleCornerHologram({
   animationState = 'Pointing',
+  stern = false,
+  prop = 'none',
 }: {
   animationState?: MissMinutesAnimationState;
+  stern?: boolean;
+  prop?: MissMinutesProp;
 }) {
   return (
     <div className="rule-corner-holo" aria-hidden="true">
       <div className="rule-holo-beam" />
-      <MissMinutesFallback animationState={animationState} className="rule-holo-svg" />
+      <MissMinutesFallback
+        animationState={animationState}
+        stern={stern}
+        prop={prop}
+        className="rule-holo-svg"
+      />
       <div className="rule-holo-pad" />
     </div>
   );

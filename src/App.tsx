@@ -12,6 +12,7 @@ import { TimePortalSection } from './components/sections/TimePortal/TimePortalSe
 import { LostAndFoundSection } from './components/sections/LostAndFound/LostAndFoundSection';
 import { FrozenWorldSection } from './components/sections/FrozenWorld/FrozenWorldSection';
 import { TimeMirrorSection } from './components/sections/TimeMirror/TimeMirrorSection';
+import { RulesAndPossibilitiesSection } from './components/sections/RulesAndPossibilities/RulesAndPossibilitiesSection';
 import { DreamMuseumSection } from './components/sections/DreamMuseum/DreamMuseumSection';
 import { PersonalityQuizSection } from './components/sections/PersonalityQuiz/PersonalityQuizSection';
 import { TimeArchitectSection } from './components/sections/TimeArchitect/TimeArchitectSection';
@@ -129,6 +130,7 @@ function ExperienceAppShell() {
           <TimePortalSection webglSupported={webglSupported} />
           <LostAndFoundSection webglSupported={webglSupported} />
           <FrozenWorldSection webglSupported={webglSupported} />
+          <RulesAndPossibilitiesSection webglSupported={webglSupported} />
           <TimeMirrorSection />
           <DreamMuseumSection />
           <PersonalityQuizSection />

@@ -26,6 +26,8 @@ export type MissMinutesAnimationState =
   | 'Stamping a ticket'
   | 'Waving goodbye';
 
+export type MissMinutesProp = 'none' | 'glasses' | 'mug' | 'headphones' | 'paintbrush';
+
 export interface MissMinutes3DProps {
   animationState: MissMinutesAnimationState;
   speaking?: boolean;
@@ -33,6 +35,7 @@ export interface MissMinutes3DProps {
   reducedMotion?: boolean;
   displayMode?: 'physical' | 'hologram';
   stern?: boolean;
+  prop?: MissMinutesProp;
   trackCursor?: boolean;
   onClockSpin?: () => void;
   position?: [number, number, number];
@@ -478,6 +481,7 @@ export function MissMinutes3D({
   reducedMotion = false,
   displayMode = 'physical',
   stern = false,
+  prop = 'none',
   trackCursor = false,
   onClockSpin,
   position = [0, 0, 0],
@@ -948,7 +952,7 @@ export function MissMinutes3D({
           </mesh>
 
           {/* Central Brass Pin + Pointed Black Clock-Hand Eyebrows (between/above eyes) */}
-          <group position={[0, 0.165, 0.138]}>
+          <group position={[0, isStern ? 0.145 : 0.165, 0.138]}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.029, 0.029, 0.028, 20]} />
               <meshStandardMaterial color="#ffb703" metalness={0.86} roughness={0.22} />
@@ -964,6 +968,57 @@ export function MissMinutes3D({
               </mesh>
             </group>
           </group>
+
+          {/* Outfit / Category Prop: Tiny Reading Glasses */}
+          {prop === 'glasses' && (
+            <group position={[0, 0.11, 0.166]}>
+              {([-0.17, 0.17] as const).map((gx) => (
+                <group key={gx} position={[gx, 0, 0]}>
+                  <mesh>
+                    <torusGeometry args={[0.118, 0.011, 10, 28]} />
+                    <meshStandardMaterial color="#d4a64e" metalness={0.86} roughness={0.22} />
+                  </mesh>
+                  <mesh>
+                    <circleGeometry args={[0.108, 24]} />
+                    <meshPhysicalMaterial
+                      color="#ffe5b4"
+                      transparent
+                      opacity={0.24}
+                      roughness={0.08}
+                      transmission={0.6}
+                    />
+                  </mesh>
+                </group>
+              ))}
+              {/* Nose bridge & temples */}
+              <mesh position={[0, 0.02, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.009, 0.009, 0.12, 8]} />
+                <meshStandardMaterial color="#d4a64e" metalness={0.86} roughness={0.22} />
+              </mesh>
+            </group>
+          )}
+
+          {/* Outfit / Category Prop: Retro TVA Brass Headphones */}
+          {prop === 'headphones' && (
+            <group position={[0, 0.03, 0]}>
+              <mesh rotation={[0, 0, -0.05]}>
+                <torusGeometry args={[0.69, 0.026, 12, 44, Math.PI * 1.1]} />
+                <meshStandardMaterial color="#2b1d16" roughness={0.45} metalness={0.35} />
+              </mesh>
+              {([-1, 1] as const).map((dir) => (
+                <group key={dir} position={[dir * 0.68, 0.02, 0]} rotation={[0, 0, Math.PI / 2]}>
+                  <mesh>
+                    <cylinderGeometry args={[0.135, 0.135, 0.09, 20]} />
+                    <meshStandardMaterial color="#d4a64e" metalness={0.82} roughness={0.25} />
+                  </mesh>
+                  <mesh position={[0, dir * 0.045, 0]}>
+                    <cylinderGeometry args={[0.11, 0.11, 0.04, 20]} />
+                    <meshStandardMaterial color="#2b1d16" roughness={0.65} />
+                  </mesh>
+                </group>
+              ))}
+            </group>
+          )}
 
           {/* Pie-Cut Cartoon Eyes (upper-right wedge missing on BOTH pupils) + 3 Curved Eyelashes */}
           {([-1, 1] as const).map((dir) => (
@@ -1055,11 +1110,58 @@ export function MissMinutes3D({
             <mesh geometry={rightWaveArmGeo} castShadow material={limbMat} />
             <group position={[0.28, 0.56, 0.15]} rotation={[0, 0, -0.22]}>
               <CartoonGlove
-                style={target.rHand}
+                style={prop === 'mug' || prop === 'paintbrush' ? 'grip' : target.rHand}
                 side="right"
                 showStamp={target.showStamp}
                 gloveMaterial={gloveMat}
               />
+
+              {/* Held Prop: Warm Steaming Coffee Mug */}
+              {prop === 'mug' && (
+                <group position={[0.04, 0.09, 0.09]} rotation={[0.15, 0.25, -0.18]}>
+                  <mesh castShadow>
+                    <cylinderGeometry args={[0.115, 0.1, 0.21, 22]} />
+                    <meshStandardMaterial color="#ffe5b4" roughness={0.35} />
+                  </mesh>
+                  <mesh position={[0, 0.095, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <torusGeometry args={[0.112, 0.012, 8, 24]} />
+                    <meshStandardMaterial color="#ffb703" metalness={0.78} roughness={0.25} />
+                  </mesh>
+                  <mesh position={[0.115, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
+                    <torusGeometry args={[0.055, 0.016, 8, 18, Math.PI]} />
+                    <meshStandardMaterial color="#ffe5b4" roughness={0.38} />
+                  </mesh>
+                  <mesh position={[0, 0.088, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                    <circleGeometry args={[0.098, 18]} />
+                    <meshStandardMaterial color="#2b1d16" roughness={0.25} />
+                  </mesh>
+                  {/* Warm rising steam puffs */}
+                  {([-0.03, 0.03] as const).map((sx, idx) => (
+                    <mesh key={idx} position={[sx, 0.2 + idx * 0.06, 0]}>
+                      <sphereGeometry args={[0.03, 10, 10]} />
+                      <meshBasicMaterial color="#ffe5b4" transparent opacity={0.42} />
+                    </mesh>
+                  ))}
+                </group>
+              )}
+
+              {/* Held Prop: Artist Paintbrush */}
+              {prop === 'paintbrush' && (
+                <group position={[0.02, 0.1, 0.08]} rotation={[0.12, 0.18, -0.35]}>
+                  <mesh>
+                    <cylinderGeometry args={[0.018, 0.012, 0.44, 12]} />
+                    <meshStandardMaterial color="#b87333" roughness={0.48} />
+                  </mesh>
+                  <mesh position={[0, 0.23, 0]}>
+                    <cylinderGeometry args={[0.022, 0.02, 0.07, 12]} />
+                    <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.2} />
+                  </mesh>
+                  <mesh position={[0, 0.3, 0]}>
+                    <coneGeometry args={[0.032, 0.11, 14]} />
+                    <meshStandardMaterial color="#ff6b00" emissive="#ff9e00" emissiveIntensity={0.45} roughness={0.45} />
+                  </mesh>
+                </group>
+              )}
             </group>
           </group>
         </group>
