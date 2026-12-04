@@ -52,7 +52,7 @@ Open the project folder in VS Code, open a new terminal (`Ctrl + \``), and run:
 ## Architecture & Key Files
 
 - **State & Local Persistence**: `src/context/ExperienceContext.tsx`
-- **3D Character & Lightweight Fallback**: `src/scenes/MissMinutes/MissMinutes3D.tsx`, `src/components/character/MissMinutesFallback.tsx`, `src/components/character/AskMissMinutesWidget.tsx`
+- **3D Character & Lightweight Fallback**: `src/scenes/MissMinutes/MissMinutes3D.tsx`, `src/components/character/MissMinutesFallback.tsx`, `src/components/character/MissMinutesEdgeCameo.tsx`, `src/components/character/AskMissMinutesWidget.tsx`
 - **3D Opening Anomaly & Full-Page Scroll Stage**: `src/scenes/Clock/IntroClockScene.tsx`, `src/scenes/Environment/FullPageStage3D.tsx`, `src/hooks/usePageScroll3D.ts`, `src/components/sections/Intro/OpeningSequence.tsx`
 - **Audio & Web Speech Engine**: `src/components/audio/soundEngine.ts`, `src/data/dialogue.ts`
 - **Navigation, Progress & Living Cursor**: `src/components/navigation/TopNavAndProgress.tsx`, `src/components/collectibles/CollectiblesHud.tsx`, `src/components/LivingCursor.tsx`

@@ -132,6 +132,40 @@ export const ASK_MISS_MINUTES_FAQ: AskFaqItem[] = [
   },
 ];
 
+export interface EdgeCameoCue {
+  id: string;
+  edge: 'left' | 'right' | 'top' | 'bottom';
+  pose: 'Peeking' | 'Waving' | 'Pointing' | 'Surprised' | 'Excited';
+  line: string;
+}
+
+export const EDGE_CAMEO_QUIPS: EdgeCameoCue[] = [
+  {
+    id: 'cameo-right-drawer',
+    edge: 'right',
+    pose: 'Peeking',
+    line: "Psst! Slide open Drawer 25 whenever you're ready—your extra hour is tucked right inside!",
+  },
+  {
+    id: 'cameo-left-mirror',
+    edge: 'left',
+    pose: 'Pointing',
+    line: 'Look what happens to an ordinary evening when sixty quiet minutes enter the clock!',
+  },
+  {
+    id: 'cameo-top-watch',
+    edge: 'top',
+    pose: 'Surprised',
+    line: 'Oh hey down there! Spot any shimmering brass clock shards hiding along the corners?',
+  },
+  {
+    id: 'cameo-bottom-cheer',
+    edge: 'bottom',
+    pose: 'Waving',
+    line: "Don't forget to print your golden 25th Hour pass down in Chapter Eleven!",
+  },
+];
+
 export const VOICE_TUNING = {
   pitch: 1.24,
   rate: 0.99,

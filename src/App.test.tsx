@@ -222,4 +222,27 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
     fireEvent.click(screen.getByRole('button', { name: /Replay Experience/i }));
     expect(screen.getByRole('button', { name: /Hear Miss Minutes/i })).toBeInTheDocument();
   });
+
+  it('pops Miss Minutes out from the homepage left, right, top, and bottom edges', async () => {
+    vi.useFakeTimers();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Skip Introduction/i }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1300);
+    });
+    expect(screen.getByText('MISS MINUTES · RIGHT EDGE')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pop another edge/i }));
+    expect(screen.getByText('MISS MINUTES · LEFT EDGE')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pop another edge/i }));
+    expect(screen.getByText('MISS MINUTES · TOP EDGE')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pop another edge/i }));
+    expect(screen.getByText('MISS MINUTES · BOTTOM EDGE')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tuck Miss Minutes back/i }));
+    expect(screen.getByLabelText('Miss Minutes edge cameo')).toHaveAttribute('aria-hidden', 'true');
+  });
 });

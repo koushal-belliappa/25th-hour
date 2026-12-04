@@ -2750,6 +2750,154 @@ textarea {
 }
 
 /* ==========================================================================
+   MISS MINUTES HOMEPAGE 4-EDGE POPPING CAMEO (LEFT, RIGHT, TOP, BOTTOM)
+   ========================================================================== */
+
+.edge-cameo-dock {
+  position: fixed;
+  z-index: 46;
+  pointer-events: none;
+  opacity: 0;
+  perspective: 900px;
+  transition:
+    transform 0.62s var(--ease-bounce),
+    opacity 0.35s ease;
+}
+
+.edge-cameo-dock.is-peeking {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edge-cameo-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: calc(100vw - 16px);
+}
+
+.edge-cameo-figure {
+  width: 118px;
+  height: 142px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.72));
+}
+
+.edge-cameo-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.edge-cameo-bubble {
+  width: min(265px, calc(100vw - 146px));
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-antique-gold);
+  background: var(--color-vintage-cream);
+  color: var(--color-obsidian-black);
+  box-shadow:
+    0 18px 38px rgba(3, 8, 6, 0.75),
+    0 5px 0 rgba(138, 104, 46, 0.55);
+}
+
+.edge-cameo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.edge-cameo-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-muted-burgundy);
+}
+
+.edge-cameo-close {
+  border: 1px solid rgba(100, 44, 56, 0.35);
+  background: transparent;
+  color: var(--color-obsidian-black);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.edge-cameo-text {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.38;
+}
+
+.edge-cameo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.edge-cameo-actions .btn-engraved-sm {
+  padding: 0.24rem 0.52rem;
+  font-size: 0.7rem;
+  color: var(--color-obsidian-black);
+  border-color: rgba(138, 104, 46, 0.55);
+  background: rgba(212, 166, 78, 0.22);
+}
+
+/* RIGHT EDGE */
+.edge-cameo-dock.edge-right {
+  right: 0;
+  top: 42%;
+  transform: translate3d(115%, -50%, -40px) rotateY(-24deg);
+}
+
+.edge-cameo-dock.edge-right.is-peeking {
+  transform: translate3d(-4px, -50%, 0) rotateY(-6deg);
+}
+
+.edge-cameo-dock.edge-right .edge-cameo-inner {
+  flex-direction: row-reverse;
+}
+
+/* LEFT EDGE */
+.edge-cameo-dock.edge-left {
+  left: 0;
+  top: 52%;
+  transform: translate3d(-115%, -50%, -40px) rotateY(24deg);
+}
+
+.edge-cameo-dock.edge-left.is-peeking {
+  transform: translate3d(4px, -50%, 0) rotateY(6deg);
+}
+
+/* TOP EDGE (peeking playfully below sticky header) */
+.edge-cameo-dock.edge-top {
+  top: 62px;
+  left: 50%;
+  transform: translate3d(-50%, -140%, -40px) rotateX(26deg);
+}
+
+.edge-cameo-dock.edge-top.is-peeking {
+  transform: translate3d(-50%, 0, 0) rotateX(0deg);
+}
+
+/* BOTTOM EDGE (above corner docks) */
+.edge-cameo-dock.edge-bottom {
+  bottom: 66px;
+  left: 50%;
+  transform: translate3d(-50%, 140%, -40px) rotateX(-24deg);
+}
+
+.edge-cameo-dock.edge-bottom.is-peeking {
+  transform: translate3d(-50%, 0, 0) rotateX(0deg);
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS (360px, 390px, 768px, 1024px, 1440px, 1920px)
    ========================================================================== */
 
@@ -2821,6 +2969,20 @@ textarea {
 
   .chapter-stamped-pill {
     max-width: 210px;
+  }
+
+  .edge-cameo-figure {
+    width: 88px;
+    height: 110px;
+  }
+
+  .edge-cameo-bubble {
+    width: min(220px, calc(100vw - 110px));
+    padding: 0.6rem 0.7rem;
+  }
+
+  .edge-cameo-dock.edge-bottom {
+    bottom: 108px;
   }
 }
 
