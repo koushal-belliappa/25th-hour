@@ -119,10 +119,12 @@ function HeroOfficeScene({
         </mesh>
       </group>
 
-      {/* Miss Minutes peeking from behind the cabinet & gesturing */}
+      {/* Miss Minutes Hologram peeking behind cabinet & tracking cursor */}
       <MissMinutes3D
         animationState={hoverDrawer ? 'Pointing' : 'Peeking'}
         reducedMotion={reducedMotion}
+        displayMode="hologram"
+        trackCursor
         position={[-0.78, -0.58, -0.15]}
         rotation={[0, 0.22, 0]}
         scale={0.76}

@@ -4,80 +4,68 @@ import * as THREE from 'three';
 import { MissMinutes3D, MissMinutesAnimationState } from '../MissMinutes/MissMinutes3D';
 
 export type IntroStagePhase =
-  | 'counting'
-  | 'anomaly'
-  | 'reveal25'
-  | 'falling'
+  | 'counting' // 0.0s - 1.2s: Camera Dive through dark clock gears + countdown
+  | 'anomaly' // 1.2s - 2.5s: Temporal Split + amber shockwave + 25th wedge lock + 24:00 -> 25:00
+  | 'reveal25' // late split / lock-in glow
+  | 'falling' // 2.5s - 3.5s: Vertical beam + Miss Minutes spirals upward & spins mid-air
   | 'landing'
   | 'confused'
-  | 'dialogue'
-  | 'portal';
+  | 'dialogue' // 3.5s+: Settled beside glassmorphic HUD card with cursor tracking & wink
+  | 'portal'; // Exit zoom transition into homepage
 
 interface IntroClockSceneProps {
   phase: IntroStagePhase;
   seconds: number;
   speaking: boolean;
   reducedMotion: boolean;
-  bounceStartMs: number;
   hologramMode?: boolean;
+  sequenceStartMs?: number;
 }
 
-function createClockTimeTexture(displayTime: string, highlightAmber: boolean): THREE.CanvasTexture {
+function createCounterPlateTexture(displayText: string, highlightAmber: boolean): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 384;
+  canvas.width = 768;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, 384);
-    bgGrad.addColorStop(0, '#071713');
-    bgGrad.addColorStop(0.5, '#0c231c');
-    bgGrad.addColorStop(1, '#06130f');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1024, 384);
+    ctx.fillStyle = '#0b0a09';
+    ctx.fillRect(0, 0, 768, 256);
+    ctx.strokeStyle = highlightAmber ? 'rgba(255, 140, 0, 0.85)' : 'rgba(212, 166, 78, 0.45)';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(10, 10, 748, 236);
 
-    ctx.strokeStyle = highlightAmber ? '#ff9635' : '#d4a64e';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(12, 12, 1000, 360);
-
-    // Inner engraved brass rule
-    ctx.strokeStyle = highlightAmber ? 'rgba(255, 150, 53, 0.45)' : 'rgba(212, 166, 78, 0.3)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(28, 28, 968, 328);
-
-    // Split-flap horizontal mechanical seam
-    ctx.fillStyle = highlightAmber ? '#ff9635' : 'rgba(212, 166, 78, 0.42)';
-    ctx.fillRect(24, 190, 976, 5);
-
-    ctx.fillStyle = highlightAmber ? '#ff9635' : '#f4e7ce';
-    ctx.font = '700 176px "IBM Plex Mono", Consolas, monospace';
+    ctx.fillStyle = highlightAmber ? '#ff9e00' : '#eae0d5';
+    ctx.font = '700 132px "IBM Plex Mono", Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (highlightAmber) {
-      ctx.shadowColor = 'rgba(255, 150, 53, 0.72)';
-      ctx.shadowBlur = 28;
+      ctx.shadowColor = 'rgba(255, 140, 0, 0.78)';
+      ctx.shadowBlur = 24;
     }
-    ctx.fillText(displayTime, 512, 198);
+    ctx.fillText(displayText, 384, 132);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-/** Procedural 3D toothed brass gear built from Three.js primitives */
-function BrassGear3D({
+/** Dark mechanical gear for the 0.0s - 1.2s camera dive */
+function DiveGear3D({
   position,
-  radius = 0.42,
-  teeth = 12,
-  thickness = 0.09,
-  color = '#d4a64e',
-  spinRef,
+  radius,
+  teeth,
+  color = '#2c241d',
+  spinDir = 1,
+  gearRefs,
+  index,
 }: {
   position: [number, number, number];
-  radius?: number;
-  teeth?: number;
-  thickness?: number;
+  radius: number;
+  teeth: number;
   color?: string;
-  spinRef?: React.RefObject<THREE.Group>;
+  spinDir?: number;
+  gearRefs: React.MutableRefObject<Array<{ group: THREE.Group | null; dir: number }>>;
+  index: number;
 }) {
   const angles = useMemo(
     () => Array.from({ length: teeth }, (_, i) => (i / teeth) * Math.PI * 2),
@@ -85,152 +73,88 @@ function BrassGear3D({
   );
 
   return (
-    <group ref={spinRef} position={position}>
-      {/* Outer toothed rim */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[radius, radius, thickness, 24]} />
-        <meshStandardMaterial color={color} metalness={0.86} roughness={0.24} />
-      </mesh>
-      {/* Inner recessed web */}
+    <group
+      ref={(el) => {
+        gearRefs.current[index] = { group: el, dir: spinDir };
+      }}
+      position={position}
+    >
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[radius * 0.62, radius * 0.62, thickness + 0.015, 20]} />
-        <meshStandardMaterial color="#091c17" metalness={0.45} roughness={0.45} />
+        <cylinderGeometry args={[radius, radius, 0.08, 24]} />
+        <meshStandardMaterial color={color} metalness={0.85} roughness={0.32} />
       </mesh>
-      {/* Center brass hub */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[radius * 0.24, radius * 0.24, thickness + 0.04, 16]} />
-        <meshStandardMaterial color="#f4e7ce" metalness={0.82} roughness={0.22} />
+        <cylinderGeometry args={[radius * 0.56, radius * 0.56, 0.095, 20]} />
+        <meshStandardMaterial color="#0b0a09" metalness={0.5} roughness={0.45} />
       </mesh>
-      {/* Spokes */}
-      {[0, 1, 2].map((s) => (
-        <mesh key={s} rotation={[0, 0, (s * Math.PI) / 3]}>
-          <boxGeometry args={[radius * 1.45, radius * 0.14, thickness * 0.85]} />
-          <meshStandardMaterial color={color} metalness={0.84} roughness={0.25} />
-        </mesh>
-      ))}
-      {/* Radial gear teeth */}
       {angles.map((a, idx) => (
         <mesh
           key={idx}
           position={[Math.cos(a) * (radius + 0.045), Math.sin(a) * (radius + 0.045), 0]}
           rotation={[0, 0, a]}
-          castShadow
         >
-          <boxGeometry args={[0.11, radius * 0.28, thickness * 0.92]} />
-          <meshStandardMaterial color={color} metalness={0.88} roughness={0.22} />
+          <boxGeometry args={[0.1, radius * 0.25, 0.075]} />
+          <meshStandardMaterial color={color} metalness={0.85} roughness={0.28} />
         </mesh>
       ))}
     </group>
   );
 }
 
-/** Sculpted Art-Deco 3D beveled numeral assembly for "25" */
-function SculptedNumeral25({
-  visible,
-  reducedMotion,
-}: {
-  visible: boolean;
-  reducedMotion: boolean;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const pulseMatRef = useRef<THREE.MeshStandardMaterial>(null);
+/** Builds a 3D extruded ring sector wedge centered around angle 0 pointing +Y (12 o'clock) */
+function createWedgeGeometry(innerR: number, outerR: number, arcRad: number, depth: number): THREE.ExtrudeGeometry {
+  const half = arcRad / 2;
+  const start = Math.PI / 2 - half;
+  const end = Math.PI / 2 + half;
+  const shape = new THREE.Shape();
+  shape.moveTo(Math.cos(start) * innerR, Math.sin(start) * innerR);
+  shape.lineTo(Math.cos(start) * outerR, Math.sin(start) * outerR);
+  shape.absarc(0, 0, outerR, start, end, false);
+  shape.lineTo(Math.cos(end) * innerR, Math.sin(end) * innerR);
+  shape.absarc(0, 0, innerR, end, start, true);
+  shape.closePath();
 
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
-    if (!groupRef.current) return;
-
-    const targetScale = visible ? 1 : 0.001;
-    const nextS = THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 7, dt);
-    groupRef.current.scale.setScalar(nextS);
-    groupRef.current.visible = nextS > 0.02;
-
-    if (visible && !reducedMotion) {
-      groupRef.current.position.z = THREE.MathUtils.damp(groupRef.current.position.z, 0.34, 5, dt);
-      groupRef.current.rotation.y = Math.sin(t * 1.35) * 0.18;
-      groupRef.current.rotation.x = Math.cos(t * 1.1) * 0.06;
-    }
-    if (pulseMatRef.current) {
-      pulseMatRef.current.emissiveIntensity = 1.15 + Math.sin(t * 3.8) * 0.35;
-    }
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.012,
+    bevelSegments: 2,
+    curveSegments: 10,
   });
-
-  const barMat = (
-    <meshStandardMaterial
-      ref={pulseMatRef}
-      color="#ff9635"
-      emissive="#d46818"
-      emissiveIntensity={1.2}
-      metalness={0.72}
-      roughness={0.22}
-    />
-  );
-
-  // Segments for crisp symmetric Art-Deco "2" and "5"
-  const digit2Segments: Array<[number, number, number, number]> = [
-    [0, 0.3, 0.42, 0.1],
-    [0.16, 0.15, 0.1, 0.32],
-    [0, 0, 0.42, 0.1],
-    [-0.16, -0.15, 0.1, 0.32],
-    [0, -0.3, 0.42, 0.1],
-  ];
-  const digit5Segments: Array<[number, number, number, number]> = [
-    [0, 0.3, 0.42, 0.1],
-    [-0.16, 0.15, 0.1, 0.32],
-    [0, 0, 0.42, 0.1],
-    [0.16, -0.15, 0.1, 0.32],
-    [0, -0.3, 0.42, 0.1],
-  ];
-
-  return (
-    <group ref={groupRef} position={[0, 0.02, 0.12]} scale={0.001}>
-      {/* Digit 2 */}
-      <group position={[-0.29, 0, 0]}>
-        {digit2Segments.map(([x, y, w, h], idx) => (
-          <mesh key={idx} position={[x, y, 0]} castShadow>
-            <boxGeometry args={[w, h, 0.16]} />
-            {barMat}
-          </mesh>
-        ))}
-      </group>
-      {/* Digit 5 */}
-      <group position={[0.29, 0, 0]}>
-        {digit5Segments.map(([x, y, w, h], idx) => (
-          <mesh key={idx} position={[x, y, 0]} castShadow>
-            <boxGeometry args={[w, h, 0.16]} />
-            {barMat}
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
+  geo.translate(0, 0, -depth / 2);
+  return geo;
 }
 
 function IntroResponsiveCamera({
   phase,
   reducedMotion,
+  sequenceStartMs,
 }: {
   phase: IntroStagePhase;
   reducedMotion: boolean;
+  sequenceStartMs: number;
 }) {
   const { camera, size } = useThree();
-  const baseDistRef = useRef(6.2);
+  const baseDistRef = useRef(6.5);
 
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     const aspect = size.width / Math.max(1, size.height);
-    const fov = aspect < 0.85 ? 48 : 40;
+    const fov = aspect < 0.85 ? 50 : 42;
     const dist = Math.max(
-      5.7,
-      (aspect < 0.85 ? 2.25 : 2.65) /
+      6.1,
+      (aspect < 0.85 ? 2.4 : 2.75) /
         (Math.max(0.42, aspect) * Math.tan(THREE.MathUtils.degToRad(fov / 2)))
     );
     baseDistRef.current = dist;
     cam.fov = fov;
-    cam.position.set(0, 1.38, dist);
-    cam.lookAt(0, 0.82, 0);
+    if (reducedMotion) {
+      cam.position.set(0, 0.35, dist);
+      cam.lookAt(0, 0.1, 0);
+    }
     cam.updateProjectionMatrix();
-  }, [camera, size.width, size.height]);
+  }, [camera, size.width, size.height, reducedMotion]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -238,42 +162,53 @@ function IntroResponsiveCamera({
     const baseDist = baseDistRef.current;
 
     if (reducedMotion) {
-      camera.position.set(0, 1.38, baseDist);
-      camera.lookAt(0, 0.82, 0);
+      camera.position.set(0, 0.35, baseDist);
+      camera.lookAt(0, 0.1, 0);
       return;
     }
 
-    // Subtle pointer 3D parallax offset across all phases
-    const px = THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.42;
-    const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1) * 0.22;
+    const px = THREE.MathUtils.clamp(state.pointer.x, -1, 1);
+    const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1);
+    const elapsedSec = Math.max(0, (performance.now() - sequenceStartMs) / 1000);
 
+    // 0.0s - 1.2s: Camera Dive starts zoomed deep inside dark clock gears, pulls rapidly backward
     let targetZ = baseDist;
-    let targetY = 1.38 + py;
-    let targetX = px;
-    let lookY = 0.85;
+    let targetX = px * 0.42;
+    let targetY = 0.3 + py * 0.25;
+    let lookY = 0.08;
 
     if (phase === 'counting') {
+      const diveT = Math.min(1, elapsedSec / 1.2);
+      const easedPull = 1 - Math.pow(1 - diveT, 3);
+      targetZ = THREE.MathUtils.lerp(1.35, baseDist - 0.35, easedPull);
+      targetY = THREE.MathUtils.lerp(-0.1, 0.28, easedPull) + py * 0.15;
+    } else if (phase === 'anomaly' || phase === 'reveal25') {
+      // Temporal Split camera jolt + close dramatic framing
+      const shake = phase === 'anomaly' ? Math.sin(t * 58) * 0.055 : 0;
       targetZ = baseDist - 0.55;
-      targetY = 1.24 + py * 0.7;
-      lookY = 1.05;
-    } else if (phase === 'anomaly') {
-      targetZ = baseDist - 0.92;
-      targetX = px + Math.sin(t * 52) * 0.07;
-      targetY = 1.24 + Math.cos(t * 44) * 0.04 + py * 0.6;
-      lookY = 1.06;
-    } else if (phase === 'reveal25') {
+      targetX = px * 0.35 + shake;
+      targetY = 0.32 + py * 0.2 + (phase === 'anomaly' ? Math.cos(t * 48) * 0.035 : 0);
+    } else if (phase === 'falling' || phase === 'landing' || phase === 'confused') {
       targetZ = baseDist + 0.15;
-      targetY = 1.48 + py;
-      lookY = 1.15;
+      targetY = 0.42 + py * 0.24;
+      lookY = 0.15;
+    } else if (phase === 'dialogue') {
+      targetZ = baseDist + 0.2;
+      targetY = 0.38 + py * 0.24;
+      lookY = 0.1;
     } else if (phase === 'portal') {
-      targetZ = baseDist - 1.1;
-      targetY = 1.35 + py * 0.5;
-      lookY = 1.02;
+      targetZ = 1.8;
+      targetY = 0.25;
     }
 
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetX, 5.5, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, 5.5, dt);
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 4.2, dt);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetX, 6.2, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, 6.2, dt);
+    camera.position.z = THREE.MathUtils.damp(
+      camera.position.z,
+      targetZ,
+      phase === 'counting' ? 7.5 : 4.8,
+      dt
+    );
     camera.lookAt(0, lookY, 0);
   });
 
@@ -285,93 +220,115 @@ function IntroStageRig({
   seconds,
   speaking,
   reducedMotion,
-  bounceStartMs,
   hologramMode = true,
+  sequenceStartMs = 0,
 }: IntroClockSceneProps) {
-  const clockAssemblyRef = useRef<THREE.Group>(null);
-  const halfLeftRef = useRef<THREE.Group>(null);
-  const halfRightRef = useRef<THREE.Group>(null);
-  const flapPlateRef = useRef<THREE.Mesh>(null);
-  const crackBeamRef = useRef<THREE.Mesh>(null);
-  const handRef = useRef<THREE.Mesh>(null);
+  const chronoPrismRef = useRef<THREE.Group>(null);
+  const dialGroupRef = useRef<THREE.Group>(null);
+  const ring1Ref = useRef<THREE.Group>(null);
+  const ring2Ref = useRef<THREE.Group>(null);
+  const ring3Ref = useRef<THREE.Group>(null);
 
-  const gearLRef = useRef<THREE.Group>(null);
-  const gearRRef = useRef<THREE.Group>(null);
-  const gearTopRef = useRef<THREE.Group>(null);
-  const gearBackRef = useRef<THREE.Group>(null);
+  const glassWedgeRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const crystal25Ref = useRef<THREE.Mesh>(null);
+  const shockWaveRef = useRef<THREE.Mesh>(null);
+  const emitterBeamRef = useRef<THREE.Mesh>(null);
+  const counterPlateRef = useRef<THREE.Mesh>(null);
+  const particlesRef = useRef<THREE.Points>(null);
+  const charWrapperRef = useRef<THREE.Group>(null);
+  const gearRefs = useRef<Array<{ group: THREE.Group | null; dir: number }>>([]);
 
-  const gyroOuterRef = useRef<THREE.Mesh>(null);
-  const gyroMidRef = useRef<THREE.Mesh>(null);
-  const gyroInnerRef = useRef<THREE.Mesh>(null);
-  const portalCoreRef = useRef<THREE.Mesh>(null);
-
-  const astro1Ref = useRef<THREE.Mesh>(null);
-  const astro2Ref = useRef<THREE.Mesh>(null);
-
-  const cabinetRef = useRef<THREE.Group>(null);
-  const drawerGlowRef = useRef<THREE.Mesh>(null);
-  const shadowDiscRef = useRef<THREE.Mesh>(null);
-  const shockRingRef = useRef<THREE.Mesh>(null);
-  const charRef = useRef<THREE.Group>(null);
-  const dustRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const goldenParticlesRef = useRef<THREE.Points>(null);
-
-  const lastSecRef = useRef(seconds);
-  const flapProgressRef = useRef(0);
-
-  useEffect(() => {
-    if (lastSecRef.current !== seconds) {
-      lastSecRef.current = seconds;
-      flapProgressRef.current = 1;
-    }
-  }, [seconds]);
-
-  const timeString =
+  const splitDone =
+    phase === 'anomaly' ||
     phase === 'reveal25' ||
-    phase === 'falling' ||
-    phase === 'landing' ||
-    phase === 'confused' ||
-    phase === 'dialogue' ||
-    phase === 'portal'
-      ? '24:00:25'
-      : `23:59:${String(seconds).padStart(2, '0')}`;
-
-  const timeTexture = useMemo(
-    () => createClockTimeTexture(timeString, phase !== 'counting'),
-    [timeString, phase]
-  );
-  useEffect(() => () => timeTexture.dispose(), [timeTexture]);
-
-  // 260-particle 3D spiral helix vortex extending forward and back in Z
-  const particlePositions = useMemo(() => {
-    const count = 260;
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      const t = i / count;
-      const angle = t * Math.PI * 14;
-      const radius = 0.45 + Math.pow(t, 0.72) * 3.4;
-      arr[i * 3] = Math.cos(angle) * radius;
-      arr[i * 3 + 1] = 1.25 + Math.sin(angle) * radius * 0.78;
-      arr[i * 3 + 2] = -2.8 + t * 5.1;
-    }
-    return arr;
-  }, []);
-
-  const showCharacter =
     phase === 'falling' ||
     phase === 'landing' ||
     phase === 'confused' ||
     phase === 'dialogue' ||
     phase === 'portal';
 
-  const isSplitOpen = phase === 'reveal25' || showCharacter;
+  const isSplitSettled =
+    phase === 'reveal25' ||
+    phase === 'falling' ||
+    phase === 'landing' ||
+    phase === 'confused' ||
+    phase === 'dialogue' ||
+    phase === 'portal';
 
-  let charState: MissMinutesAnimationState = 'Idle';
-  if (phase === 'falling') charState = 'Falling';
-  else if (phase === 'landing') charState = 'Landing';
-  else if (phase === 'confused') charState = 'Thinking';
+  const showMissMinutes =
+    phase === 'falling' ||
+    phase === 'landing' ||
+    phase === 'confused' ||
+    phase === 'dialogue' ||
+    phase === 'portal';
+
+  const isSettledHero = phase === 'dialogue' || phase === 'portal';
+
+  // Build reusable 3D extruded wedge geometries for the 24 dark glass segments + 25th amber crystal prism
+  const { darkWedgeGeo, crystalWedgeGeo } = useMemo(() => {
+    const darkArc = ((Math.PI * 2) / 24) * 0.84;
+    const crystalArc = ((Math.PI * 2) / 24) * 1.18;
+    return {
+      darkWedgeGeo: createWedgeGeometry(0.32, 1.32, darkArc, 0.14),
+      crystalWedgeGeo: createWedgeGeometry(0.32, 1.4, crystalArc, 0.22),
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      darkWedgeGeo.dispose();
+      crystalWedgeGeo.dispose();
+    };
+  }, [darkWedgeGeo, crystalWedgeGeo]);
+
+  // Digital counter flips: 23:59:55..59 -> 24:00 (at split crack) -> 25:00 (when 25th prism locks!)
+  const counterLabel = isSplitSettled
+    ? '25:00'
+    : phase === 'anomaly'
+      ? '24:00'
+      : `23:59:${String(seconds).padStart(2, '0')}`;
+
+  const counterTex = useMemo(
+    () => createCounterPlateTexture(counterLabel, splitDone),
+    [counterLabel, splitDone]
+  );
+  useEffect(() => () => counterTex.dispose(), [counterTex]);
+
+  // Golden dust particles swirling across Z depth (-4 to +5) for camera dive
+  const particlePositions = useMemo(() => {
+    const count = 240;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      const a = (i / count) * Math.PI * 16;
+      const r = 0.45 + (i % 11) * 0.34;
+      arr[i * 3] = Math.cos(a) * r;
+      arr[i * 3 + 1] = Math.sin(a) * r * 0.85;
+      arr[i * 3 + 2] = -3.8 + (i / count) * 8.6;
+    }
+    return arr;
+  }, []);
+
+  let charState: MissMinutesAnimationState = 'Waving';
+  if (phase === 'falling' || phase === 'landing') charState = 'Excited';
+  else if (phase === 'confused') charState = 'Pointing';
   else if (phase === 'dialogue') charState = speaking ? 'Speaking' : 'Waving';
   else if (phase === 'portal') charState = 'Celebrating';
+
+  const splitStartRef = useRef<number | null>(null);
+  const matStartRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (phase === 'anomaly' && splitStartRef.current === null) {
+      splitStartRef.current = performance.now();
+    }
+    if (phase === 'counting') {
+      splitStartRef.current = null;
+      matStartRef.current = null;
+    }
+    if (phase === 'falling' && matStartRef.current === null) {
+      matStartRef.current = performance.now();
+    }
+  }, [phase]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -379,494 +336,338 @@ function IntroStageRig({
     const px = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.x, -1, 1);
     const py = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.y, -1, 1);
 
-    // 1. Chronometer overall elevation & gentle hover/parallax
-    if (clockAssemblyRef.current) {
-      const targetY = showCharacter ? 1.88 : 1.15;
-      const targetZ = showCharacter ? -1.42 : -0.62;
-      const targetScale = showCharacter ? 0.78 : 1.0;
-
-      clockAssemblyRef.current.position.y = THREE.MathUtils.damp(
-        clockAssemblyRef.current.position.y,
-        targetY + (reducedMotion ? 0 : Math.sin(t * 1.4) * 0.03),
+    // 1. Entire 3D Chrono-Prism Cursor Parallax (rotateX / rotateY) + slide slightly left once Miss Minutes settles
+    if (chronoPrismRef.current) {
+      const targetPrismX = isSettledHero ? -0.95 : 0;
+      const targetPrismScale = isSettledHero ? 0.86 : 1.0;
+      chronoPrismRef.current.position.x = THREE.MathUtils.damp(
+        chronoPrismRef.current.position.x,
+        targetPrismX,
         4.5,
         dt
       );
-      clockAssemblyRef.current.position.z = THREE.MathUtils.damp(
-        clockAssemblyRef.current.position.z,
-        targetZ,
-        4.5,
-        dt
-      );
-      const s = THREE.MathUtils.damp(clockAssemblyRef.current.scale.x, targetScale, 5, dt);
-      clockAssemblyRef.current.scale.setScalar(s);
+      const sc = THREE.MathUtils.damp(chronoPrismRef.current.scale.x, targetPrismScale, 4.5, dt);
+      chronoPrismRef.current.scale.setScalar(sc);
 
-      if (!reducedMotion) {
-        clockAssemblyRef.current.rotation.y = THREE.MathUtils.damp(
-          clockAssemblyRef.current.rotation.y,
-          px * 0.16,
-          5,
-          dt
-        );
-        clockAssemblyRef.current.rotation.x = THREE.MathUtils.damp(
-          clockAssemblyRef.current.rotation.x,
-          -py * 0.08,
-          5,
-          dt
-        );
-      }
-    }
-
-    // 2. Left & right 3D split housing doors opening outward on reveal25+
-    if (halfLeftRef.current && halfRightRef.current) {
-      const splitOffset = isSplitOpen ? 0.92 : phase === 'anomaly' ? 0.08 : 0;
-      const splitRot = isSplitOpen ? 0.48 : phase === 'anomaly' ? 0.05 : 0;
-      const splitBack = isSplitOpen ? -0.28 : 0;
-
-      halfLeftRef.current.position.x = THREE.MathUtils.damp(
-        halfLeftRef.current.position.x,
-        -splitOffset,
+      chronoPrismRef.current.rotation.y = THREE.MathUtils.damp(
+        chronoPrismRef.current.rotation.y,
+        px * 0.32,
         6,
         dt
       );
-      halfLeftRef.current.position.z = THREE.MathUtils.damp(
-        halfLeftRef.current.position.z,
-        splitBack,
-        6,
-        dt
-      );
-      halfLeftRef.current.rotation.y = THREE.MathUtils.damp(
-        halfLeftRef.current.rotation.y,
-        splitRot,
-        6,
-        dt
-      );
-
-      halfRightRef.current.position.x = THREE.MathUtils.damp(
-        halfRightRef.current.position.x,
-        splitOffset,
-        6,
-        dt
-      );
-      halfRightRef.current.position.z = THREE.MathUtils.damp(
-        halfRightRef.current.position.z,
-        splitBack,
-        6,
-        dt
-      );
-      halfRightRef.current.rotation.y = THREE.MathUtils.damp(
-        halfRightRef.current.rotation.y,
-        -splitRot,
+      chronoPrismRef.current.rotation.x = THREE.MathUtils.damp(
+        chronoPrismRef.current.rotation.x,
+        -py * 0.24,
         6,
         dt
       );
     }
 
-    // 3. 3D split-flap card mechanical hinge flip on each tick
-    if (flapPlateRef.current) {
-      if (flapProgressRef.current > 0.01 && !reducedMotion) {
-        flapProgressRef.current = THREE.MathUtils.damp(flapProgressRef.current, 0, 12, dt);
-        flapPlateRef.current.rotation.x = -flapProgressRef.current * Math.PI * 0.72;
-      } else {
-        flapPlateRef.current.rotation.x = 0;
-      }
-    }
-
-    // 4. Anomaly vertical dimensional light seam
-    if (crackBeamRef.current) {
-      const targetCrackScale =
-        phase === 'anomaly' ? 1.15 : isSplitOpen ? 0.75 : 0.001;
-      const cs = THREE.MathUtils.damp(crackBeamRef.current.scale.x, targetCrackScale, 8, dt);
-      crackBeamRef.current.scale.set(cs, isSplitOpen || phase === 'anomaly' ? 1 : 0.001, 1);
-      crackBeamRef.current.visible = cs > 0.02;
-    }
-
-    // 5. Analog vibrating hand
-    if (handRef.current) {
-      if (phase === 'anomaly' && !reducedMotion) {
-        handRef.current.rotation.z = Math.sin(t * 64) * 0.22;
-      } else {
-        handRef.current.rotation.z = -((seconds - 55) / 5) * 0.55;
-      }
-    }
-
-    // 6. Exposed interlocking 3D gears
+    // 2. Three concentric gyroscope astrolabe rings (smoked glass + brushed brass)
     if (!reducedMotion) {
-      const gearSpeed =
-        phase === 'counting'
-          ? 0.65
-          : phase === 'anomaly'
-            ? Math.sin(t * 48) * 3.8
-            : 1.25;
-      if (gearLRef.current) gearLRef.current.rotation.z += dt * gearSpeed;
-      if (gearRRef.current) gearRRef.current.rotation.z -= dt * gearSpeed * 1.15;
-      if (gearTopRef.current) gearTopRef.current.rotation.z -= dt * gearSpeed * 0.85;
-      if (gearBackRef.current) gearBackRef.current.rotation.z += dt * gearSpeed * 0.4;
+      if (ring1Ref.current) {
+        ring1Ref.current.rotation.z = t * 0.24;
+        ring1Ref.current.rotation.x = 0.22 + Math.sin(t * 0.45) * 0.14;
+      }
+      if (ring2Ref.current) {
+        ring2Ref.current.rotation.y = -t * 0.34;
+        ring2Ref.current.rotation.x = -0.35 + Math.cos(t * 0.52) * 0.16;
+      }
+      if (ring3Ref.current) {
+        ring3Ref.current.rotation.x = t * 0.42;
+        ring3Ref.current.rotation.y = 0.45 + Math.sin(t * 0.38) * 0.18;
+      }
     }
 
-    // 7. Three-axis Golden Gyroscope Portal Rings
-    const portalScaleTarget =
-      phase === 'anomaly'
-        ? 0.28
-        : phase === 'reveal25'
-          ? 1.16
-          : phase === 'portal'
-            ? 2.25
-            : showCharacter
-              ? 1.05
-              : 0.001;
-
-    [gyroOuterRef, gyroMidRef, gyroInnerRef].forEach((ref, idx) => {
-      const m = ref.current;
-      if (!m) return;
-      const sc = THREE.MathUtils.damp(m.scale.x, portalScaleTarget, 4.5, dt);
-      m.scale.setScalar(sc);
-      m.visible = sc > 0.02;
-      if (!reducedMotion && m.visible) {
-        if (idx === 0) {
-          m.rotation.z = t * 0.45;
-          m.rotation.x = Math.sin(t * 0.6) * 0.28;
-        } else if (idx === 1) {
-          m.rotation.y = t * 0.72;
-          m.rotation.z = -t * 0.35;
-        } else {
-          m.rotation.x = t * 0.95;
-          m.rotation.y = -t * 0.52;
+    // 3. Dark mechanical gears for deep camera dive
+    if (!reducedMotion) {
+      gearRefs.current.forEach((entry) => {
+        if (entry?.group) {
+          entry.group.rotation.z += dt * 0.55 * entry.dir;
         }
-      }
+      });
+    }
+
+    // 4. 24 Dark Glass Wedges + Sliding 25th Amber Crystal Prism Lock-in
+    const expandVal = splitDone ? 1 : 0;
+    const gapRad = expandVal * ((Math.PI * 2) / 25) * 1.15;
+
+    glassWedgeRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      // Distribute 24 dark glass segments cleanly around the circle leaving gap at 12 o'clock (angle 0)
+      const frac = (idx + 0.5) / 24;
+      const baseAngle = gapRad * 0.5 + frac * (Math.PI * 2 - gapRad);
+      const radialPush = expandVal * 0.085;
+      mesh.rotation.z = THREE.MathUtils.damp(mesh.rotation.z, -baseAngle, 7, dt);
+      mesh.position.z = THREE.MathUtils.damp(
+        mesh.position.z,
+        phase === 'anomaly' && idx % 2 === 0 ? 0.05 : 0,
+        8,
+        dt
+      );
+      mesh.position.x = THREE.MathUtils.damp(mesh.position.x, Math.sin(baseAngle) * radialPush, 7, dt);
+      mesh.position.y = THREE.MathUtils.damp(mesh.position.y, Math.cos(baseAngle) * radialPush, 7, dt);
     });
 
-    if (portalCoreRef.current) {
-      const coreTarget = isSplitOpen ? (phase === 'portal' ? 2.4 : 1.0) : 0.001;
-      const cs = THREE.MathUtils.damp(portalCoreRef.current.scale.x, coreTarget, 4.2, dt);
-      portalCoreRef.current.scale.setScalar(cs);
-      portalCoreRef.current.visible = cs > 0.02;
-    }
-
-    // Distant 3D astrolabe background rings
-    if (!reducedMotion) {
-      if (astro1Ref.current) {
-        astro1Ref.current.rotation.z = t * 0.09;
-        astro1Ref.current.rotation.y = 0.25 + px * 0.14;
-      }
-      if (astro2Ref.current) {
-        astro2Ref.current.rotation.z = -t * 0.06;
-        astro2Ref.current.rotation.x = -0.35 + py * 0.12;
-      }
-    }
-
-    // 8. 3D Particle Vortex
-    if (goldenParticlesRef.current) {
-      const showGold = phase !== 'counting';
-      goldenParticlesRef.current.visible = showGold;
-      if (showGold && !reducedMotion) {
-        const rotSpeed = phase === 'anomaly' ? 1.15 : 0.42;
-        goldenParticlesRef.current.rotation.z += dt * rotSpeed;
-        goldenParticlesRef.current.rotation.y = px * 0.22;
-      }
-    }
-
-    // 9. Vintage Cabinet rise & glowing Drawer 25 seam
-    if (cabinetRef.current) {
-      const cabTargetY = showCharacter ? 0.42 : -1.55;
-      cabinetRef.current.position.y = THREE.MathUtils.damp(
-        cabinetRef.current.position.y,
-        cabTargetY,
+    if (crystal25Ref.current) {
+      const targetCrystalZ = isSplitSettled ? 0.08 : phase === 'anomaly' ? 0.45 : -1.8;
+      const targetCrystalScale = splitDone ? 1 : 0.01;
+      crystal25Ref.current.position.z = THREE.MathUtils.damp(
+        crystal25Ref.current.position.z,
+        targetCrystalZ,
         6.5,
         dt
       );
-      cabinetRef.current.visible = cabinetRef.current.position.y > -1.45;
-    }
-    if (drawerGlowRef.current) {
-      drawerGlowRef.current.visible = showCharacter;
-      const mat = drawerGlowRef.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = 0.55 + Math.sin(t * 3.5) * 0.25;
+      crystal25Ref.current.position.y = THREE.MathUtils.damp(
+        crystal25Ref.current.position.y,
+        splitDone ? 0.04 : 0.55,
+        6.5,
+        dt
+      );
+      const cs = THREE.MathUtils.damp(crystal25Ref.current.scale.x, targetCrystalScale, 7, dt);
+      crystal25Ref.current.scale.setScalar(cs);
+      crystal25Ref.current.visible = cs > 0.03;
     }
 
-    // 10. Miss Minutes 3D Fall -> Bounce -> Dynamic Contact Shadow -> Wave
-    const cabTopY = 0.905;
-    let currentCharY = cabTopY;
+    // 5. Warm Amber Shockwave during Temporal Split (1.2s - 2.5s)
+    if (shockWaveRef.current) {
+      const activeShock = (phase === 'anomaly' || phase === 'reveal25') && !reducedMotion;
+      shockWaveRef.current.visible = activeShock;
+      if (activeShock && splitStartRef.current !== null) {
+        const el = Math.max(0, (performance.now() - splitStartRef.current) / 1000);
+        const sScale = 0.3 + el * 2.8;
+        shockWaveRef.current.scale.setScalar(sScale);
+        const mat = shockWaveRef.current.material as THREE.MeshBasicMaterial;
+        mat.opacity = Math.max(0, 0.72 - el * 0.55);
+      }
+    }
 
-    if (charRef.current && showCharacter) {
-      if (phase === 'falling' && !reducedMotion) {
-        const el = Math.max(0, (performance.now() - bounceStartMs) / 1000);
-        const p = Math.min(1, el / 0.72);
-        const eased = p * p;
-        currentCharY = THREE.MathUtils.lerp(4.65, cabTopY, eased);
-        charRef.current.position.set(0, currentCharY, 0.42);
-        charRef.current.rotation.z = (1 - p) * 0.38;
-        charRef.current.rotation.y = (1 - p) * Math.PI * 1.85;
-      } else if (phase === 'landing' && !reducedMotion) {
-        const el = Math.max(0, (performance.now() - bounceStartMs - 720) / 1000);
-        const bounce =
-          Math.abs(Math.sin(Math.max(0, el) * 9.2)) * Math.exp(-Math.max(0, el) * 4.8) * 0.42;
-        currentCharY = cabTopY + bounce;
-        charRef.current.position.set(0, currentCharY, 0.42);
-        charRef.current.rotation.z = THREE.MathUtils.damp(charRef.current.rotation.z, 0, 12, dt);
-        charRef.current.rotation.y = THREE.MathUtils.damp(charRef.current.rotation.y, 0, 10, dt);
-      } else {
-        currentCharY = cabTopY;
-        charRef.current.position.set(0, currentCharY, 0.42);
-        charRef.current.rotation.z = 0;
-        charRef.current.rotation.y = THREE.MathUtils.damp(
-          charRef.current.rotation.y,
-          px * 0.24,
-          6,
+    // 6. Vertical Hologram Beam shooting out of brass emitter core (2.5s - 3.5s+)
+    if (emitterBeamRef.current) {
+      const targetOpacity = showMissMinutes ? (phase === 'falling' ? 0.28 : 0.14) : 0;
+      const mat = emitterBeamRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = THREE.MathUtils.damp(mat.opacity, targetOpacity, 6, dt);
+      emitterBeamRef.current.visible = mat.opacity > 0.01;
+    }
+
+    // 7. Miss Minutes Spirals Upward (2.5s - 3.5s), mid-air spin, settles beside hero headline
+    if (charWrapperRef.current) {
+      charWrapperRef.current.visible = showMissMinutes;
+      if (showMissMinutes) {
+        const matEl =
+          matStartRef.current !== null
+            ? Math.max(0, (performance.now() - matStartRef.current) / 1000)
+            : 1;
+        const spiralP = reducedMotion ? 1 : Math.min(1, matEl / 0.95);
+        const smoothSpiral = 1 - Math.pow(1 - spiralP, 3);
+
+        const goalX = isSettledHero ? 1.05 : 0;
+        const goalY = isSettledHero ? -0.78 : -0.18;
+        const goalZ = isSettledHero ? 0.55 : 0.75;
+
+        const spiralX = (1 - smoothSpiral) * Math.sin(spiralP * Math.PI * 3.5) * 0.45;
+        const spiralY = THREE.MathUtils.lerp(-1.25, goalY, smoothSpiral);
+        const spiralSpin = (1 - smoothSpiral) * Math.PI * 4;
+
+        charWrapperRef.current.position.x = THREE.MathUtils.damp(
+          charWrapperRef.current.position.x,
+          goalX + spiralX,
+          5.5,
           dt
         );
-      }
-    }
-
-    // Dynamic contact shadow scaling inversely with Miss Minutes altitude
-    if (shadowDiscRef.current) {
-      shadowDiscRef.current.visible = showCharacter;
-      const heightAboveCab = Math.max(0, currentCharY - cabTopY);
-      const shadowScale = Math.max(0.28, 1.0 - heightAboveCab * 0.19);
-      shadowDiscRef.current.scale.set(shadowScale, shadowScale, 1);
-      const sMat = shadowDiscRef.current.material as THREE.MeshBasicMaterial;
-      sMat.opacity = Math.max(0.14, 0.56 - heightAboveCab * 0.11);
-    }
-
-    // Expanding landing dust shockwave ring
-    if (shockRingRef.current) {
-      const showShock = (phase === 'landing' || phase === 'confused') && !reducedMotion;
-      shockRingRef.current.visible = showShock;
-      if (showShock) {
-        const el = Math.max(0, (performance.now() - bounceStartMs - 720) / 1000);
-        const rScale = 0.35 + Math.min(2.1, el * 2.4);
-        shockRingRef.current.scale.setScalar(rScale);
-        const mat = shockRingRef.current.material as THREE.MeshBasicMaterial;
-        mat.opacity = Math.max(0, 0.55 - el * 0.55);
-      }
-    }
-
-    // 12 radial dust puffs on cabinet landing impact
-    dustRefs.current.forEach((m, idx) => {
-      if (!m) return;
-      const activeDust = (phase === 'landing' || phase === 'confused') && !reducedMotion;
-      m.visible = activeDust;
-      if (activeDust) {
-        const el = Math.max(0, (performance.now() - bounceStartMs - 720) / 1000);
-        const a = (idx / 12) * Math.PI * 2;
-        const spread = 0.42 + Math.min(0.65, el * 0.85);
-        m.position.set(
-          Math.cos(a) * spread,
-          0.95 + Math.sin(el * 5 + idx) * 0.08 + el * 0.14,
-          0.42 + Math.sin(a) * spread * 0.65
+        charWrapperRef.current.position.y = THREE.MathUtils.damp(
+          charWrapperRef.current.position.y,
+          spiralY,
+          5.5,
+          dt
         );
-        const puffScale = Math.max(0.2, 1.0 - el * 0.72);
-        m.scale.setScalar(puffScale);
+        charWrapperRef.current.position.z = THREE.MathUtils.damp(
+          charWrapperRef.current.position.z,
+          goalZ,
+          5.5,
+          dt
+        );
+        charWrapperRef.current.rotation.y = isSettledHero ? -0.2 : spiralSpin;
       }
-    });
+    }
+
+    // 8. Golden Dust Drift during Camera Dive & Split
+    if (particlesRef.current && !reducedMotion) {
+      particlesRef.current.rotation.z = t * 0.18;
+      particlesRef.current.rotation.y = px * 0.18;
+    }
   });
 
   return (
     <>
-      <IntroResponsiveCamera phase={phase} reducedMotion={reducedMotion} />
-      <color attach="background" args={['#06100c']} />
-      <fog attach="fog" args={['#06100c', 6.5, 19.5]} />
+      <IntroResponsiveCamera
+        phase={phase}
+        reducedMotion={reducedMotion}
+        sequenceStartMs={sequenceStartMs}
+      />
+      <color attach="background" args={['#0b0a09']} />
+      <fog attach="fog" args={['#0b0a09', 7, 22]} />
 
-      {/* Workshop 3D Lighting */}
-      <ambientLight intensity={0.52} color="#cbb994" />
+      <ambientLight intensity={0.48} color="#d8c6b0" />
       <spotLight
-        position={[0.4, 5.8, 4.6]}
-        intensity={58}
-        angle={0.58}
-        penumbra={0.82}
-        color="#f4e7ce"
+        position={[2.5, 5.2, 6]}
+        intensity={62}
+        angle={0.55}
+        penumbra={0.8}
+        color="#ffe5b4"
         castShadow
       />
       <pointLight
-        position={[0, 1.45, 1.85]}
-        intensity={phase === 'counting' ? 3.5 : phase === 'anomaly' ? 18 : 11}
-        color="#ff9635"
+        position={[0, 0.2, 2.2]}
+        intensity={splitDone ? 18 : 6}
+        color="#ff8c00"
       />
-      <pointLight position={[-2.6, 2.2, -1.2]} intensity={6} color="#2f7054" />
 
-      {/* Volumetric warm amber lamp cone illuminating workspace */}
-      <mesh position={[0.25, 2.6, 0.25]} rotation={[0.15, 0, -0.06]}>
-        <coneGeometry args={[2.55, 5.6, 28, 1, true]} />
-        <meshBasicMaterial
-          color="#d4a64e"
-          transparent
-          opacity={phase === 'anomaly' ? 0.095 : 0.048}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
-
-      {/* Midnight-pine Workshop Floor & Brass Rim Threshold */}
-      <group position={[0, -0.05, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[28, 28]} />
-          <meshStandardMaterial color="#071712" roughness={0.78} metalness={0.18} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-          <ringGeometry args={[2.35, 2.42, 64]} />
-          <meshBasicMaterial color="#d4a64e" transparent opacity={0.3} />
-        </mesh>
+      {/* Deep Dark Clock Gears for 0.0s - 1.2s Camera Dive Tunnel */}
+      <group position={[0, 0, 0]}>
+        <DiveGear3D index={0} gearRefs={gearRefs} position={[-1.45, -0.75, 2.45]} radius={0.62} teeth={14} spinDir={1} />
+        <DiveGear3D index={1} gearRefs={gearRefs} position={[1.55, 0.68, 1.95]} radius={0.58} teeth={12} color="#3a2c20" spinDir={-1} />
+        <DiveGear3D index={2} gearRefs={gearRefs} position={[-1.95, 1.05, 0.9]} radius={0.78} teeth={16} color="#5e4324" spinDir={1} />
+        <DiveGear3D index={3} gearRefs={gearRefs} position={[2.05, -0.95, 0.65]} radius={0.72} teeth={14} color="#241c16" spinDir={-1} />
       </group>
 
-      {/* Background Depth Silhouette Brass Astrolabe Rings */}
-      <mesh ref={astro1Ref} position={[0, 1.65, -4.4]}>
-        <torusGeometry args={[3.4, 0.045, 14, 72]} />
-        <meshStandardMaterial color="#b87333" metalness={0.82} roughness={0.32} />
-      </mesh>
-      <mesh ref={astro2Ref} position={[0, 1.65, -5.1]}>
-        <torusGeometry args={[4.25, 0.035, 12, 72]} />
-        <meshStandardMaterial color="#193b2d" metalness={0.55} roughness={0.45} />
-      </mesh>
-
-      {/* =================================================================
-          SCULPTED 3D MECHANICAL BUREAU CHRONOMETER (FRACTURES AT MIDNIGHT)
-          ================================================================= */}
-      <group ref={clockAssemblyRef} position={[0, 1.15, -0.62]}>
-        {/* Outer Exposed 3D Clockwork Brass Gears */}
-        <BrassGear3D
-          spinRef={gearLRef}
-          position={[-1.72, 0.28, -0.18]}
-          radius={0.44}
-          teeth={12}
-          color="#d4a64e"
-        />
-        <BrassGear3D
-          spinRef={gearRRef}
-          position={[1.72, -0.22, -0.18]}
-          radius={0.48}
-          teeth={14}
-          color="#b87333"
-        />
-        <BrassGear3D
-          spinRef={gearTopRef}
-          position={[1.28, 0.62, -0.24]}
-          radius={0.3}
-          teeth={10}
-          color="#d4a64e"
-        />
-        <BrassGear3D
-          spinRef={gearBackRef}
-          position={[0, 0, -0.34]}
-          radius={0.95}
-          teeth={18}
-          thickness={0.07}
-          color="#6f4d21"
-        />
-
-        {/* Radiant Golden Portal Vortex Disc + Sculpted 3D "25" Revealed Inside */}
-        <mesh ref={portalCoreRef} position={[0, 0, -0.05]} scale={0.001}>
-          <circleGeometry args={[1.38, 48]} />
-          <meshBasicMaterial color="#ff9635" transparent opacity={0.28} side={THREE.DoubleSide} />
-        </mesh>
-
-        <SculptedNumeral25 visible={isSplitOpen} reducedMotion={reducedMotion} />
-
-        {/* Left & Right Fracturing Brass Chrono Housing Halves */}
-        <group ref={halfLeftRef}>
-          <mesh position={[-0.78, 0, 0]} castShadow>
-            <boxGeometry args={[1.56, 1.24, 0.34]} />
-            <meshStandardMaterial color="#193b2d" roughness={0.42} metalness={0.38} />
-          </mesh>
-          {/* Brass Left Bezel Trim */}
-          <mesh position={[-1.56, 0, 0.04]} castShadow>
-            <boxGeometry args={[0.1, 1.32, 0.42]} />
-            <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.22} />
-          </mesh>
-        </group>
-
-        <group ref={halfRightRef}>
-          <mesh position={[0.78, 0, 0]} castShadow>
-            <boxGeometry args={[1.56, 1.24, 0.34]} />
-            <meshStandardMaterial color="#193b2d" roughness={0.42} metalness={0.38} />
-          </mesh>
-          {/* Brass Right Bezel Trim */}
-          <mesh position={[1.56, 0, 0.04]} castShadow>
-            <boxGeometry args={[0.1, 1.32, 0.42]} />
-            <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.22} />
-          </mesh>
-        </group>
-
-        {/* Top & Bottom Beveled Brass Bridges (present while unsplit) */}
-        {!isSplitOpen && (
-          <>
-            <mesh position={[0, 0.65, 0.04]}>
-              <boxGeometry args={[3.22, 0.1, 0.4]} />
-              <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.22} />
-            </mesh>
-            <mesh position={[0, -0.65, 0.04]}>
-              <boxGeometry args={[3.22, 0.1, 0.4]} />
-              <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.22} />
-            </mesh>
-          </>
-        )}
-
-        {/* Recessed Split-Flap Mechanical Display + Flipping Hinge Plate */}
-        <group position={[0, 0, 0.19]}>
+      {/* =====================================================================
+          3D CHRONO-PRISM (CONCENTRIC ASTROLABE RINGS + 24 DARK GLASS WEDGES + 25TH WEDGE)
+          ===================================================================== */}
+      <group ref={chronoPrismRef} position={[0, 0.1, -0.15]}>
+        {/* Outer Ring 1: Smoked Glass + Brushed Brass */}
+        <group ref={ring1Ref}>
           <mesh>
-            <planeGeometry args={[2.76, 0.98]} />
-            <meshStandardMaterial map={timeTexture} roughness={0.36} metalness={0.12} />
+            <torusGeometry args={[2.32, 0.09, 18, 72]} />
+            <meshPhysicalMaterial
+              color="#1c1916"
+              roughness={0.14}
+              metalness={0.25}
+              transparent
+              opacity={0.48}
+            />
           </mesh>
-          {/* Hinged Top Split-Flap Shutter Bar */}
-          <group position={[0, 0.02, 0.02]}>
-            <mesh ref={flapPlateRef} position={[0, 0.22, 0]}>
-              <boxGeometry args={[2.68, 0.42, 0.02]} />
-              <meshStandardMaterial
-                color="#091c17"
-                roughness={0.45}
+          <mesh>
+            <torusGeometry args={[2.41, 0.018, 10, 72]} />
+            <meshStandardMaterial color="#d4a64e" metalness={0.9} roughness={0.22} />
+          </mesh>
+        </group>
+
+        {/* Middle Ring 2: Smoked Glass + Brushed Brass */}
+        <group ref={ring2Ref}>
+          <mesh>
+            <torusGeometry args={[1.96, 0.075, 16, 68]} />
+            <meshPhysicalMaterial
+              color="#221d18"
+              roughness={0.16}
+              metalness={0.3}
+              transparent
+              opacity={0.46}
+            />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[1.88, 0.016, 10, 68]} />
+            <meshStandardMaterial color="#b87333" metalness={0.88} roughness={0.25} />
+          </mesh>
+        </group>
+
+        {/* Inner Ring 3: Gyroscope Brass & Amber Rim */}
+        <group ref={ring3Ref}>
+          <mesh>
+            <torusGeometry args={[1.64, 0.055, 16, 64]} />
+            <meshPhysicalMaterial
+              color="#292119"
+              roughness={0.14}
+              metalness={0.35}
+              transparent
+              opacity={0.44}
+            />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[1.7, 0.014, 10, 64]} />
+            <meshStandardMaterial
+              color="#d4a64e"
+              emissive={splitDone ? '#ff6b00' : '#000000'}
+              emissiveIntensity={splitDone ? 0.55 : 0}
+              metalness={0.9}
+              roughness={0.2}
+            />
+          </mesh>
+        </group>
+
+        {/* Center 3D Extruded Clock Dial: 24 Dark Glass Segments + 25th Amber Crystal Wedge */}
+        <group ref={dialGroupRef}>
+          {Array.from({ length: 24 }, (_, idx) => (
+            <mesh
+              key={idx}
+              ref={(el) => {
+                glassWedgeRefs.current[idx] = el;
+              }}
+              geometry={darkWedgeGeo}
+              castShadow
+              receiveShadow
+            >
+              <meshPhysicalMaterial
+                color="#14110f"
+                roughness={0.18}
+                metalness={0.38}
                 transparent
-                opacity={0.14}
+                opacity={0.78}
               />
             </mesh>
-          </group>
+          ))}
+
+          {/* The 25th Glowing Amber-Orange Crystal Wedge */}
+          <mesh ref={crystal25Ref} geometry={crystalWedgeGeo} position={[0, 0.55, -1.8]} scale={0.01} visible={false}>
+            <meshPhysicalMaterial
+              color="#ff8c00"
+              emissive="#ff6b00"
+              emissiveIntensity={1.65}
+              roughness={0.12}
+              metalness={0.15}
+              transparent
+              opacity={0.86}
+            />
+          </mesh>
+
+          {/* Central Brass Holographic Emitter Core */}
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.31, 0.34, 0.22, 28]} />
+            <meshStandardMaterial color="#d4a64e" metalness={0.9} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0, 0.12]}>
+            <ringGeometry args={[0.14, 0.25, 28]} />
+            <meshBasicMaterial color={splitDone ? '#ff9e00' : '#ffb703'} side={THREE.DoubleSide} />
+          </mesh>
+
+          {/* Digital Counter Plate below Center Core (23:59:55..59 -> 24:00 -> 25:00) */}
+          <mesh ref={counterPlateRef} position={[0, -0.58, 0.16]}>
+            <planeGeometry args={[1.18, 0.38]} />
+            <meshBasicMaterial map={counterTex} />
+          </mesh>
+
+          {/* Warm Amber Temporal Split Shockwave */}
+          <mesh ref={shockWaveRef} position={[0, 0, 0.18]} visible={false}>
+            <ringGeometry args={[0.92, 1.04, 48]} />
+            <meshBasicMaterial color="#ff9e00" transparent opacity={0.72} side={THREE.DoubleSide} />
+          </mesh>
+
+          {/* Vertical Beam of Warm Orange Light Shooting From Dial Center */}
+          <mesh ref={emitterBeamRef} position={[0, 1.15, 0.12]} visible={false}>
+            <cylinderGeometry args={[0.82, 0.24, 2.4, 28, 1, true]} />
+            <meshBasicMaterial
+              color="#ff8c00"
+              transparent
+              opacity={0}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
         </group>
-
-        {/* Fracturing Amber Temporal Rift Seam down center */}
-        <mesh ref={crackBeamRef} position={[0, 0, 0.22]} visible={false}>
-          <boxGeometry args={[0.1, 1.38, 0.08]} />
-          <meshBasicMaterial color="#ffaa4c" transparent opacity={0.92} />
-        </mesh>
-
-        {/* Vibrating Brass Chronometer Hand Accent */}
-        <mesh ref={handRef} position={[-1.16, 0.34, 0.23]}>
-          <boxGeometry args={[0.045, 0.28, 0.03]} />
-          <meshStandardMaterial color="#d4a64e" metalness={0.9} roughness={0.2} />
-        </mesh>
       </group>
 
-      {/* Triple-Axis Spinning 3D Golden Gyroscope Portal Rings */}
-      <group position={[0, 1.48, -0.58]}>
-        <mesh ref={gyroOuterRef} scale={0.001} visible={false}>
-          <torusGeometry args={[1.72, 0.055, 16, 72]} />
-          <meshStandardMaterial
-            color="#d4a64e"
-            emissive="#ff9635"
-            emissiveIntensity={1.65}
-            metalness={0.84}
-            roughness={0.2}
-          />
-        </mesh>
-        <mesh ref={gyroMidRef} scale={0.001} visible={false}>
-          <torusGeometry args={[1.48, 0.04, 14, 64]} />
-          <meshStandardMaterial
-            color="#ff9635"
-            emissive="#d46818"
-            emissiveIntensity={1.45}
-            metalness={0.8}
-            roughness={0.24}
-          />
-        </mesh>
-        <mesh ref={gyroInnerRef} scale={0.001} visible={false}>
-          <torusGeometry args={[1.22, 0.032, 12, 60]} />
-          <meshStandardMaterial
-            color="#f4e7ce"
-            emissive="#ff9635"
-            emissiveIntensity={1.3}
-            metalness={0.75}
-            roughness={0.22}
-          />
-        </mesh>
-      </group>
-
-      {/* Deep 3D Golden Helix Particle Vortex */}
-      <points ref={goldenParticlesRef} visible={false}>
+      {/* Golden Dust Vortex Drifting Past Camera Lens */}
+      <points ref={particlesRef}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
@@ -875,96 +676,20 @@ function IntroStageRig({
             itemSize={3}
           />
         </bufferGeometry>
-        <pointsMaterial
-          color="#ffaa4c"
-          size={0.075}
-          transparent
-          opacity={0.86}
-          sizeAttenuation
-        />
+        <pointsMaterial color="#ffb703" size={0.058} transparent opacity={0.8} sizeAttenuation />
       </points>
 
-      {/* Vintage Green Filing Cabinet Landing Stage */}
-      <group ref={cabinetRef} position={[0, -1.55, 0.42]} visible={false}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[1.64, 0.92, 1.14]} />
-          <meshStandardMaterial color="#193b2d" roughness={0.48} metalness={0.3} />
-        </mesh>
-        {/* Brushed Antique Gold Top Trim Cap */}
-        <mesh position={[0, 0.47, 0]} receiveShadow>
-          <boxGeometry args={[1.72, 0.05, 1.2]} />
-          <meshStandardMaterial color="#d4a64e" metalness={0.86} roughness={0.22} />
-        </mesh>
-        {/* Drawer 25 Front Face + Glowing Seam + Brass Pull */}
-        <mesh position={[0, 0.18, 0.58]}>
-          <boxGeometry args={[1.42, 0.34, 0.045]} />
-          <meshStandardMaterial color="#091c17" roughness={0.5} metalness={0.25} />
-        </mesh>
-        <mesh ref={drawerGlowRef} position={[0, 0.36, 0.57]}>
-          <boxGeometry args={[1.44, 0.025, 0.03]} />
-          <meshBasicMaterial color="#ff9635" transparent opacity={0.7} />
-        </mesh>
-        <mesh position={[0, 0.18, 0.62]}>
-          <boxGeometry args={[0.36, 0.045, 0.04]} />
-          <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.2} />
-        </mesh>
-        {/* Lower Drawer #26 Front Face */}
-        <mesh position={[0, -0.22, 0.58]}>
-          <boxGeometry args={[1.42, 0.3, 0.045]} />
-          <meshStandardMaterial color="#0d251d" roughness={0.55} metalness={0.2} />
-        </mesh>
-        <mesh position={[0, -0.22, 0.62]}>
-          <boxGeometry args={[0.32, 0.04, 0.04]} />
-          <meshStandardMaterial color="#b87333" metalness={0.84} roughness={0.26} />
-        </mesh>
+      {/* Miss Minutes 3D Volumetric Hologram Rising Out of the 25th Wedge */}
+      <group ref={charWrapperRef} position={[0, -0.9, 0.75]} visible={false}>
+        <MissMinutes3D
+          animationState={charState}
+          speaking={speaking}
+          reducedMotion={reducedMotion}
+          displayMode={hologramMode ? 'hologram' : 'physical'}
+          trackCursor={isSettledHero}
+          scale={0.92}
+        />
       </group>
-
-      {/* Dynamic 3D Contact Shadow & Expanding Shockwave Ring on Cabinet Top */}
-      <mesh
-        ref={shadowDiscRef}
-        position={[0, 0.935, 0.42]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        visible={false}
-      >
-        <circleGeometry args={[0.42, 24]} />
-        <meshBasicMaterial color="#040806" transparent opacity={0.5} />
-      </mesh>
-      <mesh
-        ref={shockRingRef}
-        position={[0, 0.94, 0.42]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        visible={false}
-      >
-        <ringGeometry args={[0.36, 0.48, 36]} />
-        <meshBasicMaterial color="#f4e7ce" transparent opacity={0.5} side={THREE.DoubleSide} />
-      </mesh>
-
-      {/* 12 Radial Dust Puff Spheres on Landing Impact */}
-      {Array.from({ length: 12 }, (_, idx) => (
-        <mesh
-          key={idx}
-          ref={(el) => {
-            dustRefs.current[idx] = el;
-          }}
-          visible={false}
-        >
-          <sphereGeometry args={[0.075, 10, 10]} />
-          <meshBasicMaterial color="#f4e7ce" transparent opacity={0.48} />
-        </mesh>
-      ))}
-
-      {/* Miss Minutes 3D Mascot */}
-      {showCharacter && (
-        <group ref={charRef} position={[0, 0.905, 0.42]}>
-          <MissMinutes3D
-            animationState={charState}
-            speaking={speaking}
-            reducedMotion={reducedMotion}
-            displayMode={hologramMode ? 'hologram' : 'physical'}
-            scale={0.9}
-          />
-        </group>
-      )}
     </>
   );
 }

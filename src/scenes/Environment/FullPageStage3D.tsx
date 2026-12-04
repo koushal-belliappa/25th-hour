@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { MissMinutes3D } from '../MissMinutes/MissMinutes3D';
 
 interface FullPageStage3DProps {
   reducedMotion: boolean;
@@ -67,6 +68,8 @@ function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
 
   const ringRefs = useRef<Array<THREE.Mesh | null>>([]);
   const gearRefs = useRef<Array<THREE.Group | null>>([]);
+  const heroClockRef = useRef<THREE.Group>(null);
+  const miniHoloRef = useRef<THREE.Group>(null);
   const particlesRef = useRef<THREE.Points>(null);
   const keyLightRef = useRef<THREE.PointLight>(null);
 
@@ -158,20 +161,58 @@ function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
     const prog = smoothScrollRef.current;
     const boost = reducedMotion ? 0 : scrollVelRef.current;
 
-    // 3D Camera fly-through along temporal corridor + gentle cursor parallax
     const px = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.65;
     const py = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.y, -1, 1) * 0.38;
 
-    const camZ = THREE.MathUtils.lerp(4.4, -41.5, prog);
-    const swayX = reducedMotion ? 0 : Math.sin(prog * Math.PI * 3.5) * 0.55;
-    const swayY = reducedMotion ? 0 : Math.cos(prog * Math.PI * 2.5) * 0.35;
+    // 0.0 -> 0.28 scroll band: Camera orbits 90 degrees around the 3D clock & shrinks Miss Minutes
+    // into a miniature corner hologram before gliding through the temporal corridor!
+    const orbitPhase = Math.min(1, prog / 0.28);
+    const orbitRad = orbitPhase * (Math.PI * 0.5);
+    const orbitDist = 5.4;
+    const corridorProg = Math.max(0, (prog - 0.16) / 0.84);
 
-    cam.position.x = THREE.MathUtils.damp(cam.position.x, swayX + px, 4, dt);
-    cam.position.y = THREE.MathUtils.damp(cam.position.y, swayY + py, 4, dt);
-    cam.position.z = camZ;
-    cam.lookAt(swayX * 0.35, swayY * 0.35, camZ - 7.5);
+    const swayX = reducedMotion ? 0 : Math.sin(corridorProg * Math.PI * 3.5) * 0.55;
+    const swayY = reducedMotion ? 0 : Math.cos(corridorProg * Math.PI * 2.5) * 0.35;
+
+    const orbitCamX = Math.sin(orbitRad) * orbitDist * (1 - corridorProg * 0.72);
+    const camZ =
+      prog < 0.28
+        ? THREE.MathUtils.lerp(4.4, 0.2, orbitPhase)
+        : THREE.MathUtils.lerp(0.2, -41.5, corridorProg);
+
+    cam.position.x = THREE.MathUtils.damp(cam.position.x, orbitCamX + swayX + px, 4.5, dt);
+    cam.position.y = THREE.MathUtils.damp(cam.position.y, swayY + py, 4.5, dt);
+    cam.position.z = THREE.MathUtils.damp(cam.position.z, camZ, 4.5, dt);
+
+    const lookX = prog < 0.28 ? 0 : swayX * 0.35;
+    const lookZ = prog < 0.28 ? -1.4 : camZ - 7.5;
+    cam.lookAt(lookX, swayY * 0.35, lookZ);
+
     if (!reducedMotion) {
       cam.rotation.z = THREE.MathUtils.damp(cam.rotation.z, -px * 0.045, 5, dt);
+    }
+
+    if (heroClockRef.current && !reducedMotion) {
+      heroClockRef.current.rotation.z = t * 0.18;
+      heroClockRef.current.rotation.y = orbitRad * 0.35 + px * 0.18;
+    }
+
+    if (miniHoloRef.current) {
+      const targetScale = THREE.MathUtils.lerp(0.86, 0.34, orbitPhase);
+      const s = THREE.MathUtils.damp(miniHoloRef.current.scale.x, targetScale, 5.5, dt);
+      miniHoloRef.current.scale.setScalar(s);
+      miniHoloRef.current.position.x = THREE.MathUtils.damp(
+        miniHoloRef.current.position.x,
+        THREE.MathUtils.lerp(-0.4, 1.85, orbitPhase),
+        5,
+        dt
+      );
+      miniHoloRef.current.position.y = THREE.MathUtils.damp(
+        miniHoloRef.current.position.y,
+        THREE.MathUtils.lerp(-0.55, 1.05, orbitPhase),
+        5,
+        dt
+      );
     }
 
     if (keyLightRef.current) {
@@ -203,12 +244,32 @@ function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <>
-      <color attach="background" args={['#07140f']} />
-      <fog attach="fog" args={['#07140f', 4.5, 22]} />
+      <color attach="background" args={['#0b0a09']} />
+      <fog attach="fog" args={['#0b0a09', 4.5, 22]} />
 
       <ambientLight intensity={0.45} color="#b8ccb8" />
-      <pointLight ref={keyLightRef} position={[0, 1, 0]} intensity={16} color="#ff9635" />
+      <pointLight ref={keyLightRef} position={[0, 1, 0]} intensity={16} color="#ff8c00" />
       <directionalLight position={[4, 6, 4]} intensity={0.85} color="#f4e7ce" />
+
+      {/* Hero-to-Rules Scroll Morph: 3D Chrono-Clock + Shrinking Corner Hologram Miss Minutes */}
+      <group ref={heroClockRef} position={[0, 0, -1.4]}>
+        <mesh>
+          <torusGeometry args={[1.95, 0.06, 16, 64]} />
+          <meshPhysicalMaterial color="#181411" roughness={0.16} transparent opacity={0.45} />
+        </mesh>
+        <mesh>
+          <torusGeometry args={[2.02, 0.015, 10, 64]} />
+          <meshStandardMaterial color="#ff9e00" emissive="#ff6b00" emissiveIntensity={0.45} metalness={0.85} roughness={0.22} />
+        </mesh>
+        <group ref={miniHoloRef} position={[-0.4, -0.55, 0.45]} scale={0.86}>
+          <MissMinutes3D
+            animationState="Pointing"
+            displayMode="hologram"
+            trackCursor
+            reducedMotion={reducedMotion}
+          />
+        </group>
+      </group>
 
       {/* 11 Rotating Astrolabe Portal Gates */}
       {gates.map((g, idx) => (

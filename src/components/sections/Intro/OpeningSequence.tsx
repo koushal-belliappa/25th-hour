@@ -32,7 +32,7 @@ export function OpeningSequence({
   const [speaking, setSpeaking] = useState<boolean>(false);
   const [paused, setPaused] = useState<boolean>(false);
   const [hologramMode, setHologramMode] = useState<boolean>(true);
-  const [bounceStartMs, setBounceStartMs] = useState<number>(() => performance.now());
+  const [sequenceStartMs, setSequenceStartMs] = useState<number>(() => performance.now());
 
   const runIdRef = useRef<number>(0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -76,39 +76,33 @@ export function OpeningSequence({
     setSpeaking(false);
     setPhase('counting');
     setSeconds(55);
+    setSequenceStartMs(performance.now());
 
     const run = async () => {
-      // Count 23:59:55 -> 23:59:59
+      // 0.0s - 1.2s: Camera Dive through dark clock gears (23:59:55 -> 23:59:59)
       for (let s = 55; s <= 59; s += 1) {
         if (runIdRef.current !== myRun) return;
         setSeconds(s);
         if (soundEnabledRef.current) soundEngine.playSfx('tick');
-        if (!(await waitWhileUnpaused(effectiveReducedMotion ? 160 : 420, myRun))) return;
+        if (!(await waitWhileUnpaused(effectiveReducedMotion ? 120 : 240, myRun))) return;
       }
 
-      // 23:59:59 Anomaly
+      // 1.2s - 1.85s: The Temporal Split (24-hour glass dial cracks open with amber shockwave)
       setPhase('anomaly');
       if (soundEnabledRef.current) soundEngine.playSfx('glitch');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 500 : 1250, myRun))) return;
+      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 350 : 650, myRun))) return;
 
-      // 25 + Golden Portal Reveal
+      // 1.85s - 2.5s: 25th Amber Crystal Wedge locks in, counter turns 24:00 -> 25:00
       setPhase('reveal25');
       if (soundEnabledRef.current) soundEngine.playSfx('portal');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 450 : 1100, myRun))) return;
+      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 350 : 650, myRun))) return;
 
-      // Miss Minutes Falling onto vintage green cabinet
+      // 2.5s - 3.5s: Vertical warm orange beam & Miss Minutes spirals upward + mid-air spin & wave
       setPhase('falling');
-      setBounceStartMs(performance.now());
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 260 : 720, myRun))) return;
-
-      setPhase('landing');
       if (soundEnabledRef.current) soundEngine.playSfx('bounce');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 260 : 620, myRun))) return;
+      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 320 : 1000, myRun))) return;
 
-      // Confused -> recovery -> cheerful wave
-      setPhase('confused');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 260 : 650, myRun))) return;
-
+      // 3.5s+: Settled beside frosted-glass hero card ("Time Isn't Fixed...") + cursor eye tracking
       setPhase('dialogue');
       for (let i = 0; i < INTRO_DIALOGUE.lines.length; i += 1) {
         if (runIdRef.current !== myRun) return;
@@ -120,7 +114,7 @@ export function OpeningSequence({
 
         const outcome = await soundEngine.speakLine(INTRO_DIALOGUE.lines[i], {
           voiced: voicedRef.current,
-          silentDurationMs: effectiveReducedMotion ? 1300 : 2100,
+          silentDurationMs: effectiveReducedMotion ? 1600 : i === 0 ? 4400 : 2600,
           onSpeakingChange: (val) => {
             if (runIdRef.current === myRun) setSpeaking(val);
           },
@@ -197,7 +191,7 @@ export function OpeningSequence({
         <div className="gyro-ring gyro-ring-3" />
       </div>
       <div className={`fallback-digital-clock ${phase === 'anomaly' ? 'is-splitting' : ''}`}>
-        {isRevealed25 ? '24:00:25' : `23:59:${String(seconds).padStart(2, '0')}`}
+        {isRevealed25 ? '25:00' : phase === 'anomaly' ? '24:00' : `23:59:${String(seconds).padStart(2, '0')}`}
       </div>
       {(phase === 'dialogue' || phase === 'landing' || phase === 'confused' || phase === 'falling') && (
         <MissMinutesFallback
@@ -294,26 +288,39 @@ export function OpeningSequence({
               seconds={seconds}
               speaking={speaking}
               reducedMotion={effectiveReducedMotion}
-              bounceStartMs={bounceStartMs}
               hologramMode={hologramMode}
+              sequenceStartMs={sequenceStartMs}
             />
           </WebGLErrorBoundary>
         ) : (
           fallbackStage
         )}
 
-        {/* Anomaly Diagnostic Overlay */}
+        {/* Anomaly Diagnostic Overlay (1.2s - 2.5s) */}
         {(phase === 'anomaly' || phase === 'reveal25') && (
           <div className="anomaly-banner-overlay" role="status" aria-live="polite">
             <p className="anomaly-line-1">TEMPORAL ANOMALY DETECTED</p>
             <p className="anomaly-line-2">UNREGISTERED TIME DISCOVERED</p>
             <p className="anomaly-line-3">+60 MINUTES</p>
-            {phase === 'reveal25' && <div className="anomaly-reveal-25">25</div>}
+            {phase === 'reveal25' && <div className="anomaly-reveal-25">25:00</div>}
+          </div>
+        )}
+
+        {/* Frosted-Glass Floating UI Headline Panel (2.5s+ Materialize & Hero Hold) */}
+        {(phase === 'falling' || phase === 'dialogue' || phase === 'portal') && (
+          <div className="glassmorphic-intro-hero">
+            <span className="glass-badge">HOUR 25 · 24:00 → 25:00</span>
+            <h2 className="glass-intro-headline">
+              Time Isn&apos;t Fixed. We Found the 25th Hour.
+            </h2>
+            <p className="glass-intro-sub">
+              Move your cursor over the 3D Chrono-Prism or near Miss Minutes&apos; dial—hover close to see her tilt &amp; wink!
+            </p>
           </div>
         )}
       </div>
 
-      {/* Bottom Vintage Speech Bubble & Primary Controls */}
+      {/* Bottom Frosted-Glass Speech Card & Primary Controls */}
       <div className="opening-hud-bottom">
         {state.captionsEnabled && (
           <div className="vintage-speech-bubble" role="status" aria-live="polite">
@@ -324,12 +331,12 @@ export function OpeningSequence({
             ) : (
               <p className="bubble-hint">
                 {phase === 'counting'
-                  ? `Clock approaching midnight: 23:59:${String(seconds).padStart(2, '0')}`
+                  ? `Diving through the 24-hour clockworks: 23:59:${String(seconds).padStart(2, '0')}`
                   : phase === 'anomaly'
-                    ? 'A hidden digit breaks through 23:59:59…'
+                    ? '24:00 — Temporal split shockwave cracking the dial…'
                     : phase === 'reveal25'
-                      ? 'Golden portal opens — Hour 25 revealed.'
-                      : 'Miss Minutes drops onto the archival cabinet!'}
+                      ? '25:00 — The 25th amber crystal wedge locks into place!'
+                      : 'Vertical hologram beam ignites — Miss Minutes materializing!'}
               </p>
             )}
           </div>

@@ -217,3 +217,18 @@ export function MissMinutesFallback({
 
   return svg;
 }
+
+/** Miniature 3D-tilting Hologram Miss Minutes standing on a corner brass projector pad */
+export function RuleCornerHologram({
+  animationState = 'Pointing',
+}: {
+  animationState?: MissMinutesAnimationState;
+}) {
+  return (
+    <div className="rule-corner-holo" aria-hidden="true">
+      <div className="rule-holo-beam" />
+      <MissMinutesFallback animationState={animationState} className="rule-holo-svg" />
+      <div className="rule-holo-pad" />
+    </div>
+  );
+}

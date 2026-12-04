@@ -23,11 +23,9 @@ export const INTRO_DIALOGUE: DialogueCue = {
   speaker: 'Miss Minutes',
   audioSrc: findLocalAudio('intro-1'),
   lines: [
-    'Oh! Well, hello there!',
-    "You're precisely on schedule—let's keep that off any temporal violation paperwork, sugar.",
-    "I'm Miss Minutes, your cheerful supervisor for the extra hour that shouldn't even exist.",
-    'Now follow my instructions step by step, darling—we hate unapproved shortcuts around here!',
-    "Stand up straight, watch your step, and let's inspect Drawer 25 together!",
+    'Well, look at you stepping outside the fourth dimension! Welcome to The 25th Hour, sugar. Move your cursor around—take a good look at your brand-new 60 minutes before we go over the ground rules!',
+    "Now remember, sugar—those extra sixty minutes still fall under strict Bureau oversight! No sloppy improvising.",
+    'Follow the ground rules below step by step, pick your dream file cleanly, and claim your official golden pass before midnight resumes!',
   ],
 };
 

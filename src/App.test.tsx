@@ -60,19 +60,24 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
     expect(screen.getByRole('button', { name: /Skip Introduction/i })).toBeInTheDocument();
     expect(screen.getAllByText(/23:59:55/).length).toBeGreaterThanOrEqual(1);
 
-    // Advance past 23:59:55..59 into Temporal Anomaly text
+    // Advance past 23:59:55..59 (0-1.2s dive) into Temporal Split (1.2-2.5s)
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2300);
+      await vi.advanceTimersByTimeAsync(1950);
     });
     expect(screen.getByText('TEMPORAL ANOMALY DETECTED')).toBeInTheDocument();
     expect(screen.getByText('UNREGISTERED TIME DISCOVERED')).toBeInTheDocument();
     expect(screen.getByText('+60 MINUTES')).toBeInTheDocument();
 
-    // Advance past reveal25 + falling + landing + confused into Dialogue 1
+    // Advance past Miss Minutes materialization (2.5-3.5s) into settled hero & speech card
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(4600);
+      await vi.advanceTimersByTimeAsync(2200);
     });
-    expect(screen.getByText(/Oh! Well, hello there!/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Time Isn't Fixed\. We Found the 25th Hour\./i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/stepping outside the fourth dimension/i)
+    ).toBeInTheDocument();
 
     // Tap Hear Miss Minutes -> starts voiced intro & cancels cleanly when skipped
     fireEvent.click(screen.getByRole('button', { name: /Hear Miss Minutes/i }));
@@ -103,6 +108,10 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
     // Chapter 4 Frozen World toggle
     fireEvent.click(screen.getByRole('button', { name: /Freeze Ordinary World/i }));
     expect(screen.getByText(/WORLD FROZEN · 24:00–25:00/i)).toBeInTheDocument();
+
+    // Rules & Possibilities floating glassmorphic cards with corner holograms
+    expect(document.querySelectorAll('.rule-corner-holo').length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelectorAll('.glass-rule-card').length).toBeGreaterThanOrEqual(2);
 
     // Chapter 5 Time Mirror scenarios & divider
     fireEvent.click(screen.getByRole('tab', { name: 'Artist' }));

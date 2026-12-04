@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RotateCcw, Award } from 'lucide-react';
+import { RuleCornerHologram } from '../../character/MissMinutesFallback';
 import { useExperience } from '../../../context/ExperienceContext';
 import {
   PERSONALITY_PROFILES,
@@ -55,7 +56,8 @@ export function PersonalityQuizSection() {
       aria-labelledby="quiz-chapter-heading"
     >
       <div className="container">
-        <div className="confidential-file-card interactive-3d-surface">
+        <div className="confidential-file-card glass-rule-card interactive-3d-surface">
+          <RuleCornerHologram animationState="Waving" />
           <div className="file-header-strip">
             <span className="chapter-eyebrow">CHAPTER SEVEN · CONFIDENTIAL TIME-ASSESSMENT FILE</span>
             <span className="file-stamp-mark">OPTIONAL</span>

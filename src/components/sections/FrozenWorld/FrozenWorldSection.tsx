@@ -6,7 +6,7 @@ import { useExperience } from '../../../context/ExperienceContext';
 import { WORLD_DIALOGUE } from '../../../data/dialogue';
 import { useNearViewport, useSectionScrollProgress } from '../../../hooks/useViewportHooks';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
-import { MissMinutesFallback } from '../../character/MissMinutesFallback';
+import { MissMinutesFallback, RuleCornerHologram } from '../../character/MissMinutesFallback';
 
 function MiniatureCityScene({
   frozen,
@@ -156,7 +156,8 @@ export function FrozenWorldSection({ webglSupported }: { webglSupported: boolean
             <span className="headline-accent-line">YOUR LIFE DOESN&apos;T HAVE TO.</span>
           </h2>
 
-          <ol className="three-steps-list">
+          <ol className="three-steps-list glass-rule-card">
+            <RuleCornerHologram animationState="Pointing" />
             <li>
               <strong>01 · Midnight arrives.</strong> Ordinary traffic, rain, and ticking alarms pause cleanly at 23:59:59.
             </li>

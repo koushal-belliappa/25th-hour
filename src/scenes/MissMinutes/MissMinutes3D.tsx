@@ -29,6 +29,7 @@ export interface MissMinutes3DProps {
   reducedMotion?: boolean;
   displayMode?: 'physical' | 'hologram';
   stern?: boolean;
+  trackCursor?: boolean;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
@@ -480,6 +481,7 @@ export function MissMinutes3D({
   reducedMotion = false,
   displayMode = 'physical',
   stern = false,
+  trackCursor = false,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
@@ -487,6 +489,10 @@ export function MissMinutes3D({
   const isHolo = displayMode === 'hologram';
 
   const bodyRef = useRef<THREE.Group>(null);
+  const faceRef = useRef<THREE.Group>(null);
+  const headWorldVec = useMemo(() => new THREE.Vector3(), []);
+  const waistScan1Ref = useRef<THREE.Mesh>(null);
+  const waistScan2Ref = useRef<THREE.Mesh>(null);
   const lArmRef = useRef<THREE.Group>(null);
   const rArmRef = useRef<THREE.Group>(null);
   const lLegRef = useRef<THREE.Group>(null);
@@ -601,13 +607,25 @@ export function MissMinutes3D({
         ? (Math.random() - 0.5) * 0.06
         : 0;
 
+    const px = THREE.MathUtils.clamp(state.pointer.x, -1, 1);
+    const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1);
+    let hoverNearFace = false;
+    if (trackCursor && !reducedMotion && faceRef.current) {
+      faceRef.current.getWorldPosition(headWorldVec).project(state.camera);
+      hoverNearFace = Math.hypot(px - headWorldVec.x, py - headWorldVec.y) < 0.28;
+    }
+
+    const cursorRotX = trackCursor && !reducedMotion ? -py * 0.14 : 0;
+    const cursorRotY = trackCursor && !reducedMotion ? px * 0.28 : 0;
+    const cursorWinkTilt = hoverNearFace ? 0.16 : 0;
+
     s.off.x = THREE.MathUtils.damp(s.off.x, target.offset[0] + glitchShift, speed, dt);
     s.off.y = THREE.MathUtils.damp(s.off.y, target.offset[1] + bob, speed, dt);
     s.off.z = THREE.MathUtils.damp(s.off.z, target.offset[2], speed, dt);
 
-    s.rot.x = THREE.MathUtils.damp(s.rot.x, target.rot[0], speed, dt);
-    s.rot.y = THREE.MathUtils.damp(s.rot.y, target.rot[1], speed, dt);
-    s.rot.z = THREE.MathUtils.damp(s.rot.z, target.rot[2], speed, dt);
+    s.rot.x = THREE.MathUtils.damp(s.rot.x, target.rot[0] + cursorRotX, speed, dt);
+    s.rot.y = THREE.MathUtils.damp(s.rot.y, target.rot[1] + cursorRotY, speed, dt);
+    s.rot.z = THREE.MathUtils.damp(s.rot.z, target.rot[2] + cursorWinkTilt, speed, dt);
     s.squashY = THREE.MathUtils.damp(s.squashY, target.squashY, speed * 1.2, dt);
 
     if (bodyRef.current) {
@@ -637,15 +655,18 @@ export function MissMinutes3D({
     if (lLegRef.current) lLegRef.current.rotation.copy(s.lL);
     if (rLegRef.current) rLegRef.current.rotation.copy(s.rL);
 
-    s.eyeX = THREE.MathUtils.damp(s.eyeX, target.eyeLook[0], 11, dt);
-    s.eyeY = THREE.MathUtils.damp(s.eyeY, target.eyeLook[1], 11, dt);
+    const goalEyeX = trackCursor && !reducedMotion ? THREE.MathUtils.clamp(px * 0.85, -0.7, 0.7) : target.eyeLook[0];
+    const goalEyeY = trackCursor && !reducedMotion ? THREE.MathUtils.clamp(py * 0.7, -0.55, 0.55) : target.eyeLook[1];
+    s.eyeX = THREE.MathUtils.damp(s.eyeX, goalEyeX, 11, dt);
+    s.eyeY = THREE.MathUtils.damp(s.eyeY, goalEyeY, 11, dt);
     if (lPupilRef.current) lPupilRef.current.position.set(s.eyeX * 0.036, s.eyeY * 0.036, 0.044);
     if (rPupilRef.current) rPupilRef.current.position.set(s.eyeX * 0.036, s.eyeY * 0.036, 0.044);
 
     const isBlinking = target.eyesClosed || (!reducedMotion && t % 3.5 > 3.33);
-    const lidTarget = isBlinking ? 1 : 0.06;
-    if (lLidRef.current) lLidRef.current.scale.y = THREE.MathUtils.damp(lLidRef.current.scale.y, lidTarget, 24, dt);
-    if (rLidRef.current) rLidRef.current.scale.y = THREE.MathUtils.damp(rLidRef.current.scale.y, lidTarget, 24, dt);
+    const lLidTarget = isBlinking ? 1 : 0.06;
+    const rLidTarget = isBlinking || hoverNearFace ? 1 : 0.06;
+    if (lLidRef.current) lLidRef.current.scale.y = THREE.MathUtils.damp(lLidRef.current.scale.y, lLidTarget, 24, dt);
+    if (rLidRef.current) rLidRef.current.scale.y = THREE.MathUtils.damp(rLidRef.current.scale.y, rLidTarget, 24, dt);
 
     // Central clock hands double as expressive eyebrows or spin rapidly during thought/glitch
     if (hourHandRef.current && minHandRef.current) {
@@ -695,6 +716,14 @@ export function MissMinutes3D({
     }
     if (holoShellRef.current && !reducedMotion) {
       holoShellRef.current.rotation.y = t * 0.65;
+    }
+    if (waistScan1Ref.current && !reducedMotion) {
+      waistScan1Ref.current.rotation.z = t * 1.4;
+      waistScan1Ref.current.rotation.y = t * 0.7;
+    }
+    if (waistScan2Ref.current && !reducedMotion) {
+      waistScan2Ref.current.rotation.z = -t * 1.1;
+      waistScan2Ref.current.rotation.x = Math.PI * 0.44 + Math.sin(t * 1.2) * 0.14;
     }
   });
 
@@ -747,8 +776,22 @@ export function MissMinutes3D({
       )}
 
       <group ref={bodyRef}>
+        {/* Subtle Glowing Wireframe Scan-Rings Orbiting Waist in Hologram Mode */}
+        {isHolo && (
+          <group position={[0, 0.68, 0]}>
+            <mesh ref={waistScan1Ref} rotation={[Math.PI * 0.48, 0.18, 0]}>
+              <torusGeometry args={[0.42, 0.008, 8, 36]} />
+              <meshBasicMaterial color="#ff9e00" wireframe transparent opacity={0.62} />
+            </mesh>
+            <mesh ref={waistScan2Ref} rotation={[Math.PI * 0.44, -0.22, 0]}>
+              <torusGeometry args={[0.5, 0.007, 8, 36]} />
+              <meshBasicMaterial color="#ffb703" wireframe transparent opacity={0.48} />
+            </mesh>
+          </group>
+        )}
+
         {/* Single Circular Flat-Faced Analog Clock Body (No separate torso) */}
-        <group position={[0, 1.16, 0]}>
+        <group ref={faceRef} position={[0, 1.16, 0]}>
           {/* Vibrant TVA Orange Core Casing */}
           <mesh castShadow receiveShadow rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.57, 0.57, 0.19, 56]} />
