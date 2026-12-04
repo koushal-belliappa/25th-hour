@@ -244,5 +244,9 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Tuck Miss Minutes back/i }));
     expect(screen.getByLabelText('Miss Minutes edge cameo')).toHaveAttribute('aria-hidden', 'true');
+
+    // Trying to seal an empty Time Capsule note triggers her stern protocol reaction
+    fireEvent.click(screen.getByRole('button', { name: /SEAL MY PROMISE/i }));
+    expect(screen.getByText(/stamp an empty envelope/i)).toBeInTheDocument();
   });
 });

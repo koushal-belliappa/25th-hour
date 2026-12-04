@@ -3,6 +3,7 @@ import { Lock, Edit3, Download, Trash2 } from 'lucide-react';
 import { useExperience } from '../../../context/ExperienceContext';
 import { soundEngine } from '../../audio/soundEngine';
 import { MissMinutesFallback } from '../../character/MissMinutesFallback';
+import { triggerMissMinutesProtocolAlert } from '../../character/MissMinutesEdgeCameo';
 
 const LETTER_PROMPTS = [
   "I've always wanted to...",
@@ -21,6 +22,7 @@ export function TimeCapsuleSection() {
   const handleSeal = () => {
     if (!capsule.message.trim()) {
       setErrorMsg('Write a personal promise on the page before sealing your capsule.');
+      triggerMissMinutesProtocolAlert('empty-field');
       return;
     }
     setErrorMsg('');
@@ -89,7 +91,7 @@ export function TimeCapsuleSection() {
               </p>
             </div>
             <div className="letter-silent-watcher" aria-hidden="true">
-              <MissMinutesFallback animationState="Idle" compact />
+              <MissMinutesFallback animationState="Idle" compact crtMonitor />
             </div>
           </div>
 

@@ -102,12 +102,12 @@ textarea {
   justify-content: center;
   gap: 0.5rem;
   border-radius: var(--radius-sm);
-  border: 1.5px solid #ffd09a;
-  background: linear-gradient(180deg, #ff9f45, #df7718);
-  color: var(--color-obsidian-black);
+  border: 1.5px solid var(--color-dial-cream);
+  background: linear-gradient(180deg, #ff8528, var(--color-tva-orange));
+  color: var(--color-vintage-espresso);
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(8, 13, 11, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(8, 13, 11, 0.55), inset 0 1px 0 rgba(255, 229, 180, 0.48);
   transition: transform 0.16s var(--ease-mechanical), filter 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -2895,6 +2895,92 @@ textarea {
 
 .edge-cameo-dock.edge-bottom.is-peeking {
   transform: translate3d(-50%, 0, 0) rotateX(0deg);
+}
+
+.edge-cameo-dock.is-stern .edge-cameo-bubble {
+  border-color: var(--color-tva-orange);
+  box-shadow:
+    0 0 28px rgba(255, 107, 0, 0.45),
+    0 6px 0 var(--color-vintage-espresso);
+}
+
+/* ==========================================================================
+   1970s RETRO TVA CRT MONITOR MODE & PHOSPHOR SCANLINES
+   ========================================================================== */
+
+.tva-crt-monitor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem;
+  border-radius: 18px / 14px;
+  border: 3px solid var(--color-vintage-espresso);
+  background: linear-gradient(155deg, #4b3428, #2b1d16);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 229, 180, 0.18),
+    0 14px 28px rgba(8, 6, 4, 0.72),
+    0 0 22px rgba(255, 158, 0, 0.25);
+  overflow: hidden;
+}
+
+.tva-crt-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, #2b1b0f 0%, var(--color-crt-charcoal) 82%);
+  border: 2px solid #100c0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  overflow: hidden;
+  filter: drop-shadow(-1px 0 0 rgba(255, 60, 0, 0.35)) drop-shadow(1px 0 0 rgba(0, 210, 255, 0.22));
+  animation: crtPhosphorFlicker 5.5s infinite;
+}
+
+.tva-crt-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 158, 0, 0.06) 0px,
+    rgba(255, 158, 0, 0.06) 1px,
+    rgba(10, 8, 6, 0.32) 2px,
+    rgba(10, 8, 6, 0.32) 3px
+  );
+}
+
+.tva-crt-monitor.is-compact {
+  padding: 2px;
+  border-width: 2px;
+  border-radius: 9px;
+}
+
+.tva-crt-monitor.is-compact .tva-crt-screen {
+  border-radius: 6px;
+  padding: 1px;
+}
+
+.tva-crt-phosphor-svg {
+  filter: drop-shadow(0 0 8px rgba(255, 158, 0, 0.65));
+}
+
+@keyframes crtPhosphorFlicker {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.91;
+  }
+  98% {
+    opacity: 0.98;
+  }
 }
 
 /* ==========================================================================

@@ -20,7 +20,7 @@ export function FooterGoodbyeSection({ onReplayIntro }: FooterGoodbyeProps) {
             <div className="goodbye-closing-cabinet interactive-3d-surface" aria-hidden="true">
               <div className="goodbye-clock-flip">23:59:59 → 00:00</div>
               <div className="goodbye-portal-ring">
-                <MissMinutesFallback animationState="Waving goodbye" className="goodbye-mm-svg" />
+                <MissMinutesFallback animationState="Waving goodbye" crtMonitor className="goodbye-mm-svg" />
               </div>
             </div>
           </div>

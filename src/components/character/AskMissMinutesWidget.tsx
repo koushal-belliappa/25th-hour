@@ -32,7 +32,7 @@ export function AskMissMinutesWidget() {
           <div className="ask-popover-head">
             <div className="ask-head-brand">
               <div className="ask-avatar" aria-hidden="true">
-                <MissMinutesFallback animationState="Speaking" compact />
+                <MissMinutesFallback animationState="Speaking" compact crtMonitor />
               </div>
               <strong>Ask Miss Minutes</strong>
             </div>

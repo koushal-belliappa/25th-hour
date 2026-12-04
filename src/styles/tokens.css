@@ -4,37 +4,44 @@
    ========================================================================== */
 
 :root {
-  /* Core Brand Palette */
+  /* Core Brand Palette + TVA Retro-Futuristic Palette */
   --color-midnight-pine: #091c17;
   --color-cabinet-green: #193b2d;
   --color-antique-gold: #d4a64e;
-  --color-clockwork-orange: #ff9635;
-  --color-vintage-cream: #f4e7ce;
-  --color-obsidian-black: #080d0b;
+  --color-clockwork-orange: #ff6b00;
+  --color-tva-orange: #ff6b00;
+  --color-warm-amber: #ffb703;
+  --color-dial-cream: #ffe5b4;
+  --color-phosphor-orange: #ff9e00;
+  --color-crt-charcoal: #161311;
+  --color-manila-beige: #eae0d5;
+  --color-vintage-espresso: #2b1d16;
+  --color-vintage-cream: #eae0d5;
+  --color-obsidian-black: #161311;
   --color-warm-copper: #b87333;
   --color-muted-burgundy: #642c38;
 
   /* Tonal Steps */
   --color-pine-surface: #0e261f;
   --color-pine-elevated: #133126;
-  --color-gold-bright: #e6bf72;
+  --color-gold-bright: #ffb703;
   --color-gold-dim: rgba(212, 166, 78, 0.34);
-  --color-gold-strong: rgba(212, 166, 78, 0.72);
-  --color-cream-muted: #cdbfa3;
-  --color-cream-subtle: #978d76;
+  --color-gold-strong: rgba(255, 158, 0, 0.72);
+  --color-cream-muted: #d6c8b8;
+  --color-cream-subtle: #a19584;
 
   /* Semantic Assignments */
-  --bg-page: var(--color-obsidian-black);
+  --bg-page: var(--color-crt-charcoal);
   --bg-office: var(--color-midnight-pine);
   --bg-cabinet: var(--color-cabinet-green);
-  --text-primary: var(--color-vintage-cream);
+  --text-primary: var(--color-manila-beige);
   --text-secondary: var(--color-cream-muted);
   --text-muted: var(--color-cream-subtle);
-  --accent-primary: var(--color-clockwork-orange);
-  --accent-brass: var(--color-antique-gold);
+  --accent-primary: var(--color-tva-orange);
+  --accent-brass: var(--color-warm-amber);
   --accent-copper: var(--color-warm-copper);
   --accent-seal: var(--color-muted-burgundy);
-  --focus-ring: var(--color-clockwork-orange);
+  --focus-ring: var(--color-phosphor-orange);
 
   /* Typography */
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;

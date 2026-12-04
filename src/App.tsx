@@ -21,7 +21,10 @@ import { ClaimHourSection } from './components/sections/ClaimHour/ClaimHourSecti
 import { CollectiblesHud } from './components/collectibles/CollectiblesHud';
 import { DepartmentModal } from './components/sections/SecretEnding/DepartmentModal';
 import { AskMissMinutesWidget } from './components/character/AskMissMinutesWidget';
-import { MissMinutesEdgeCameo } from './components/character/MissMinutesEdgeCameo';
+import {
+  MissMinutesEdgeCameo,
+  triggerMissMinutesProtocolAlert,
+} from './components/character/MissMinutesEdgeCameo';
 import { FooterGoodbyeSection } from './components/sections/Footer/FooterGoodbyeSection';
 import { isWebGLAvailable } from './utils/webgl';
 
@@ -76,7 +79,10 @@ function ExperienceAppShell() {
   const handleIntroComplete = useCallback(
     (viaSkip: boolean) => {
       soundEngine.stopSpeech();
-      if (viaSkip) pendingSkipFocusRef.current = true;
+      if (viaSkip) {
+        pendingSkipFocusRef.current = true;
+        window.setTimeout(() => triggerMissMinutesProtocolAlert('skip-attempt'), 380);
+      }
       updateState((prev) => ({ ...prev, introCompleted: true }));
       setIntroOpen(false);
       window.scrollTo({ top: 0, behavior: 'auto' });

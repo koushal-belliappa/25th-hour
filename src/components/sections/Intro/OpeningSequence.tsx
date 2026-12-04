@@ -31,6 +31,7 @@ export function OpeningSequence({
   const [captionIndex, setCaptionIndex] = useState<number>(-1);
   const [speaking, setSpeaking] = useState<boolean>(false);
   const [paused, setPaused] = useState<boolean>(false);
+  const [hologramMode, setHologramMode] = useState<boolean>(true);
   const [bounceStartMs, setBounceStartMs] = useState<number>(() => performance.now());
 
   const runIdRef = useRef<number>(0);
@@ -202,6 +203,7 @@ export function OpeningSequence({
         <MissMinutesFallback
           animationState={phase === 'confused' ? 'Thinking' : speaking ? 'Speaking' : 'Waving'}
           speaking={speaking}
+          crtMonitor
           className="opening-fallback-char"
           label="Miss Minutes waving on vintage green filing cabinet"
         />
@@ -269,6 +271,17 @@ export function OpeningSequence({
             <Captions size={14} aria-hidden="true" />
             <span>{state.captionsEnabled ? 'Captions: On' : 'Captions: Off'}</span>
           </button>
+
+          {webglSupported && (
+            <button
+              type="button"
+              className="btn-engraved-sm"
+              onClick={() => setHologramMode((h) => !h)}
+              aria-pressed={hologramMode}
+            >
+              <span>{hologramMode ? 'Hologram: On' : 'Hologram: Off'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -282,6 +295,7 @@ export function OpeningSequence({
               speaking={speaking}
               reducedMotion={effectiveReducedMotion}
               bounceStartMs={bounceStartMs}
+              hologramMode={hologramMode}
             />
           </WebGLErrorBoundary>
         ) : (

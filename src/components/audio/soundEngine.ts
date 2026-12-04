@@ -377,6 +377,9 @@ class SoundEngine {
         utt.volume = this.currentVolume;
         this.currentUtterance = utt;
 
+        // Subtle phosphor CRT chirp before Miss Minutes begins speaking
+        this.playSfx('portal', this.soundOn);
+
         options.onSpeakingChange?.(true);
 
         const watchdog = window.setTimeout(() => {

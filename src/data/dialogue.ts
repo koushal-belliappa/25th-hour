@@ -24,10 +24,10 @@ export const INTRO_DIALOGUE: DialogueCue = {
   audioSrc: findLocalAudio('intro-1'),
   lines: [
     'Oh! Well, hello there!',
-    "You're right on time. Or perhaps a little beyond it.",
-    "I'm Miss Minutes, your guide to the hour that shouldn't exist.",
-    "Everyone gets twenty-four hours. But what if I told you we'd found another one?",
-    "I've got something special to show you. Come on!",
+    "You're precisely on schedule—let's keep that off any temporal violation paperwork, sugar.",
+    "I'm Miss Minutes, your cheerful supervisor for the extra hour that shouldn't even exist.",
+    'Now follow my instructions step by step, darling—we hate unapproved shortcuts around here!',
+    "Stand up straight, watch your step, and let's inspect Drawer 25 together!",
   ],
 };
 
@@ -37,27 +37,33 @@ export const CABINET_DIALOGUE: DialogueCue = {
   audioSrc: findLocalAudio('cabinet'),
   lines: [
     'Welcome to Midnight Lost & Found.',
-    'This is where all those little things you never had time for have been waiting.',
-    'Go ahead. Something in here might belong to you.',
+    'Every single deferred dream is indexed here in immaculate chronological order—please try not to smudge the tabs.',
+    'Go ahead and pick carefully, newcomer. One of these files has your name stamped right across it.',
   ],
 };
 
 export const WORLD_DIALOGUE: DialogueCue = {
   id: 'world-between-seconds',
   speaker: 'Miss Minutes',
-  lines: ["For sixty minutes, there's nowhere else you need to be."],
+  lines: [
+    "Everybody freezes right on cue—now see how peaceful things get when everyone obeys the schedule?",
+  ],
 };
 
 export const ARCHITECT_COMPLETE_DIALOGUE: DialogueCue = {
   id: 'architect-complete',
   speaker: 'Miss Minutes',
-  lines: ["Sixty minutes, perfectly yours. Now that's what I call time well spent!"],
+  lines: [
+    "Sixty minutes, perfectly yours. Now that's what I call approved precision—not a single wasted second!",
+  ],
 };
 
 export const SIMULATOR_DIALOGUE: DialogueCue = {
   id: 'simulator-quote',
   speaker: 'Miss Minutes',
-  lines: ["Dreams don't always need more years. Sometimes they just need a few more minutes every day."],
+  lines: [
+    'Even tiny daily habits compound cleanly when tracked by Bureau standards—no sloppy improvising needed!',
+  ],
 };
 
 export const CLAIM_DIALOGUE: DialogueCue = {
@@ -66,24 +72,26 @@ export const CLAIM_DIALOGUE: DialogueCue = {
   audioSrc: findLocalAudio('cameo-bottom'),
   lines: [
     'Congratulations, Timekeeper!',
-    'One whole hour. No meetings. No expectations. No one deciding what it should mean.',
-    'Whatever you do with it, make it yours.',
+    'Notice how smoothly everything prints when you follow all procedures properly?',
+    'Guard this golden ticket with your life, sugar—Bureau rules are strictly enforced.',
   ],
 };
 
 export const SECRET_DIALOGUE: DialogueCue = {
   id: 'secret-compartment',
   speaker: 'Miss Minutes',
-  lines: ["Oh! You found all of them? Well, this wasn't supposed to be in your timeline."],
+  lines: [
+    "Oh! Well, aren't you observant, sweetie? Finding every hidden shard wasn't strictly in your orientation pamphlet—let's keep this off the Director's desk.",
+  ],
 };
 
 export const GOODBYE_DIALOGUE: DialogueCue = {
   id: 'footer-goodbye',
   speaker: 'Miss Minutes',
   lines: [
-    "Well, that's all the time we've got.",
-    'For now, anyway.',
-    'See you between today and tomorrow!',
+    "Well, that's all the allotted minutes you get for now, sugar.",
+    'Do try to keep your desk tidy before 00:00 resumes.',
+    'Be good—remember, Miss Minutes is always watching the clock!',
   ],
 };
 
@@ -98,45 +106,46 @@ export const ASK_MISS_MINUTES_FAQ: AskFaqItem[] = [
     id: 'faq-what',
     question: 'What is the 25th Hour?',
     answer:
-      "It's a fictional secret sixty-minute pocket nestled between 23:59:59 and tomorrow—all yours for creating, connecting, or resting without guilt.",
+      "It's a strictly regulated sixty-minute pocket nestled between 23:59:59 and tomorrow—yours to use neatly without upsetting the Sacred Timeline!",
   },
   {
     id: 'faq-how',
     question: 'How does it work?',
     answer:
-      'When ordinary clocks freeze at midnight, Drawer 25 slides open. You pick a dream, divide your 60 minutes, seal a note if you like, and claim your souvenir ticket!',
+      'Simple common sense, darling: follow Steps One through Eleven in order—pick a dream file, budget exactly 60 minutes, seal your pledge, and collect your stamped pass!',
   },
   {
     id: 'faq-choose',
     question: 'Can I choose how to spend it?',
     answer:
-      'You bet! Choose any relic from the Museum of Unfinished Dreams, write your own dream, or split your hour across multiple categories in the Time Architect.',
+      'Why of course, newcomer—as long as your Time Architect sliders total no more than 60 minutes! Going over quota would simply never do.',
   },
   {
     id: 'faq-rest',
     question: 'What if I just want to rest?',
     answer:
-      "Sugar, rest is one of the finest uses of an unregistered hour! Pick the Pillow, sip warm tea, and don't let anyone hurry you.",
+      "Sugar, rest is one of the finest uses of an unregistered hour! Pick the Pillow, sip warm tea, and keep both hands off the forbidden dials.",
   },
   {
     id: 'faq-ticket',
     question: 'Where is my ticket?',
     answer:
-      'Head down to Chapter Eleven ("Claim Your 25th Hour")—you can claim your golden ticket anytime without completing every chapter, and download it as a PNG.',
+      'Down at Station Eleven ("Claim Your 25th Hour"), sweetie—don\'t forget to inspect every field cleanly before pressing print!',
   },
   {
     id: 'faq-fragments',
     question: 'How do I find the secret fragments?',
     answer:
-      'Keep your eyes peeled for five glowing brass clock shards tucked across the Hero cabinet, Beyond Midnight portal, Time Mirror, Dream Museum, and Future Simulator!',
+      'Oh, you shouldn\'t go poking behind restricted filing cabinets, sugar... though sharp eyes around Chapters 1, 2, 5, 6, and 9 might catch five stray gears.',
   },
 ];
 
 export interface EdgeCameoCue {
   id: string;
   edge: 'left' | 'right' | 'top' | 'bottom';
-  pose: 'Peeking' | 'Waving' | 'Pointing' | 'Surprised' | 'Excited';
+  pose: 'Peeking' | 'Waving' | 'Pointing' | 'Surprised' | 'Excited' | 'Thinking';
   line: string;
+  stern?: boolean;
 }
 
 export const EDGE_CAMEO_QUIPS: EdgeCameoCue[] = [
@@ -144,31 +153,61 @@ export const EDGE_CAMEO_QUIPS: EdgeCameoCue[] = [
     id: 'cameo-right-drawer',
     edge: 'right',
     pose: 'Peeking',
-    line: "Psst! Slide open Drawer 25 whenever you're ready—your extra hour is tucked right inside!",
+    line: "Psst, newcomer! Slide open Drawer 25 gently—let's try not to make a mess of the folders, okay?",
   },
   {
     id: 'cameo-left-mirror',
     edge: 'left',
     pose: 'Pointing',
-    line: 'Look what happens to an ordinary evening when sixty quiet minutes enter the clock!',
+    line: "Look carefully at the Time Mirror, sweetie—I'd hate for a hurried click to misalign your evening!",
   },
   {
     id: 'cameo-top-watch',
     edge: 'top',
     pose: 'Surprised',
-    line: 'Oh hey down there! Spot any shimmering brass clock shards hiding along the corners?',
+    line: 'Checking up from above! Remember, protocol works best when you read every notice word for word.',
   },
   {
     id: 'cameo-bottom-cheer',
     edge: 'bottom',
     pose: 'Waving',
-    line: "Don't forget to print your golden 25th Hour pass down in Chapter Eleven!",
+    line: 'Keep up the good behavior, sugar—stamped tickets in Chapter Eleven await compliant visitors!',
   },
 ];
 
+export const PROTOCOL_REACTIONS: Record<
+  'fast-scroll' | 'skip-attempt' | 'empty-field' | 'restricted-hover',
+  Omit<EdgeCameoCue, 'id'>
+> = {
+  'fast-scroll': {
+    edge: 'top',
+    pose: 'Thinking',
+    stern: true,
+    line: "Slow right down, sugar! Racing past paragraphs without reading violates Filing Protocol 4-B—and I always notice.",
+  },
+  'skip-attempt': {
+    edge: 'right',
+    pose: 'Thinking',
+    stern: true,
+    line: "Skipping orientation steps already, darling? Careful—shortcuts create temporal variants, and variants make messy paperwork.",
+  },
+  'empty-field': {
+    edge: 'left',
+    pose: 'Thinking',
+    stern: true,
+    line: "Now why would we stamp an empty envelope, newcomer? Fill in your pledge neatly before hitting Seal!",
+  },
+  'restricted-hover': {
+    edge: 'bottom',
+    pose: 'Pointing',
+    stern: true,
+    line: "Hands off that restricted Bureau control unless you mean it, sweetie—every click goes straight on your permanent record.",
+  },
+};
+
 export const VOICE_TUNING = {
-  pitch: 1.24,
-  rate: 0.99,
+  pitch: 1.32,
+  rate: 0.94,
   preferredHints: [
     'Microsoft Ava',
     'Microsoft Aria',

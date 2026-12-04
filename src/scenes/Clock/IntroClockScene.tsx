@@ -19,6 +19,7 @@ interface IntroClockSceneProps {
   speaking: boolean;
   reducedMotion: boolean;
   bounceStartMs: number;
+  hologramMode?: boolean;
 }
 
 function createClockTimeTexture(displayTime: string, highlightAmber: boolean): THREE.CanvasTexture {
@@ -285,6 +286,7 @@ function IntroStageRig({
   speaking,
   reducedMotion,
   bounceStartMs,
+  hologramMode = true,
 }: IntroClockSceneProps) {
   const clockAssemblyRef = useRef<THREE.Group>(null);
   const halfLeftRef = useRef<THREE.Group>(null);
@@ -958,6 +960,7 @@ function IntroStageRig({
             animationState={charState}
             speaking={speaking}
             reducedMotion={reducedMotion}
+            displayMode={hologramMode ? 'hologram' : 'physical'}
             scale={0.9}
           />
         </group>
