@@ -5,18 +5,22 @@ import { FolderOpen, Compass, Sparkles } from 'lucide-react';
 import { useExperience } from '../../../context/ExperienceContext';
 import { useNearViewport } from '../../../hooks/useViewportHooks';
 import { MissMinutes3D } from '../../../scenes/MissMinutes/MissMinutes3D';
+import { MissMinutesFallback } from '../../character/MissMinutesFallback';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
 import { soundEngine } from '../../audio/soundEngine';
 
 function HeroOfficeScene({
   reducedMotion,
   hoverDrawer,
+  soundEnabled,
 }: {
   reducedMotion: boolean;
   hoverDrawer: boolean;
+  soundEnabled: boolean;
 }) {
-  const gearARef = useRef<THREE.Mesh>(null);
-  const gearBRef = useRef<THREE.Mesh>(null);
+  const ring1Ref = useRef<THREE.Group>(null);
+  const ring2Ref = useRef<THREE.Group>(null);
+  const ring3Ref = useRef<THREE.Group>(null);
   const drawer25Ref = useRef<THREE.Group>(null);
   const dustRef = useRef<THREE.Points>(null);
 
@@ -24,49 +28,116 @@ function HeroOfficeScene({
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     if (!reducedMotion) {
-      if (gearARef.current) gearARef.current.rotation.z = t * 0.25;
-      if (gearBRef.current) gearBRef.current.rotation.z = -t * 0.35;
+      if (ring1Ref.current) {
+        ring1Ref.current.rotation.z = t * 0.22;
+        ring1Ref.current.rotation.x = 0.28 + Math.sin(t * 0.45) * 0.12;
+      }
+      if (ring2Ref.current) {
+        ring2Ref.current.rotation.y = -t * 0.3;
+        ring2Ref.current.rotation.x = -0.34 + Math.cos(t * 0.5) * 0.14;
+      }
+      if (ring3Ref.current) {
+        ring3Ref.current.rotation.x = t * 0.38;
+        ring3Ref.current.rotation.y = 0.42 + Math.sin(t * 0.36) * 0.15;
+      }
       if (dustRef.current) dustRef.current.rotation.y = t * 0.04;
     }
     if (drawer25Ref.current) {
-      const targetZ = hoverDrawer ? 0.42 : 0.12;
+      const targetZ = hoverDrawer ? 0.44 : 0.12;
       drawer25Ref.current.position.z = THREE.MathUtils.damp(drawer25Ref.current.position.z, targetZ, 7, dt);
     }
   });
 
-  const dustArr = new Float32Array(45 * 3);
-  for (let i = 0; i < 45; i += 1) {
-    dustArr[i * 3] = (((i * 37) % 100) / 100 - 0.5) * 5;
-    dustArr[i * 3 + 1] = (((i * 53) % 100) / 100 - 0.3) * 3.5;
-    dustArr[i * 3 + 2] = (((i * 23) % 100) / 100 - 0.5) * 2.5;
+  const dustArr = new Float32Array(60 * 3);
+  for (let i = 0; i < 60; i += 1) {
+    dustArr[i * 3] = (((i * 37) % 100) / 100 - 0.5) * 5.2;
+    dustArr[i * 3 + 1] = (((i * 53) % 100) / 100 - 0.35) * 3.6;
+    dustArr[i * 3 + 2] = (((i * 23) % 100) / 100 - 0.5) * 2.8;
   }
 
   return (
     <>
-      <ambientLight intensity={0.55} color="#a4b8a8" />
-      <spotLight position={[2.2, 4.5, 4]} intensity={35} angle={0.6} penumbra={0.8} color="#f4e7ce" />
-      <pointLight position={[0.2, 0.4, 1.8]} intensity={5} color="#ff9635" />
+      <color attach="background" args={['#0b0a09']} />
+      <ambientLight intensity={0.62} color="#e5d5bc" />
+      <spotLight position={[2.2, 4.8, 4.4]} intensity={42} angle={0.6} penumbra={0.8} color="#ffe5b4" />
+      <pointLight position={[-0.3, 0.2, 2.1]} intensity={8} color="#ff9e00" />
 
-      {/* Background Floating Brass Gears */}
-      <mesh ref={gearARef} position={[-1.4, 1.35, -1.6]}>
-        <torusGeometry args={[0.92, 0.09, 12, 32]} />
-        <meshStandardMaterial color="#d4a64e" metalness={0.82} roughness={0.28} />
-      </mesh>
-      <mesh ref={gearBRef} position={[1.65, 1.5, -1.8]}>
-        <torusGeometry args={[0.68, 0.075, 12, 28]} />
-        <meshStandardMaterial color="#b87333" metalness={0.8} roughness={0.3} />
-      </mesh>
+      {/* Three Slowly Counter-Rotating Translucent Dark-Glass & Brushed-Brass Astrolabe Rings (25th Hour Temporal Prism) */}
+      <group position={[-0.36, 0.12, -0.05]}>
+        <group ref={ring1Ref}>
+          <mesh>
+            <torusGeometry args={[1.62, 0.062, 18, 64]} />
+            <meshPhysicalMaterial
+              color="#191613"
+              transmission={0.68}
+              thickness={0.22}
+              roughness={0.14}
+              metalness={0.18}
+              transparent
+              opacity={0.64}
+            />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[1.68, 0.015, 10, 64]} />
+            <meshStandardMaterial color="#d4a64e" metalness={0.88} roughness={0.22} />
+          </mesh>
+        </group>
+
+        <group ref={ring2Ref}>
+          <mesh>
+            <torusGeometry args={[1.38, 0.05, 16, 60]} />
+            <meshPhysicalMaterial
+              color="#221c16"
+              transmission={0.66}
+              thickness={0.2}
+              roughness={0.15}
+              metalness={0.22}
+              transparent
+              opacity={0.6}
+            />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[1.33, 0.014, 10, 60]} />
+            <meshStandardMaterial color="#b87333" metalness={0.86} roughness={0.24} />
+          </mesh>
+        </group>
+
+        <group ref={ring3Ref}>
+          <mesh>
+            <torusGeometry args={[1.15, 0.042, 14, 56]} />
+            <meshPhysicalMaterial
+              color="#2b2118"
+              transmission={0.64}
+              thickness={0.18}
+              roughness={0.14}
+              metalness={0.25}
+              transparent
+              opacity={0.56}
+            />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[1.19, 0.013, 10, 56]} />
+            <meshStandardMaterial
+              color="#d4a64e"
+              emissive="#ff9e00"
+              emissiveIntensity={0.42}
+              metalness={0.88}
+              roughness={0.2}
+            />
+          </mesh>
+        </group>
+      </group>
 
       {/* Dust particles */}
       <points ref={dustRef}>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" count={45} array={dustArr} itemSize={3} />
+          <bufferAttribute attach="attributes-position" count={60} array={dustArr} itemSize={3} />
         </bufferGeometry>
-        <pointsMaterial color="#d4a64e" size={0.045} transparent opacity={0.55} />
+        <pointsMaterial color="#ffb703" size={0.048} transparent opacity={0.62} />
       </points>
 
-      {/* Center Hero 3-Drawer Green Filing Cabinet: TODAY / 25 / TOMORROW */}
-      <group position={[0.25, -0.35, 0]} rotation={[0.12, -0.38, 0]}>
+      {/* Flanking 3-Drawer Vintage Green Filing Cabinet: TODAY / 25 / TOMORROW */}
+      <group position={[0.92, -0.45, -0.58]} rotation={[0.1, -0.44, 0]} scale={0.82}>
         <mesh position={[0, 0, -0.45]}>
           <boxGeometry args={[1.55, 2.15, 1.2]} />
           <meshStandardMaterial color="#193b2d" roughness={0.54} metalness={0.3} />
@@ -86,7 +157,7 @@ function HeroOfficeScene({
           <meshStandardMaterial color="#d4a64e" metalness={0.85} roughness={0.24} />
         </mesh>
 
-        {/* Drawer 2: 25 (Glowing through edges) */}
+        {/* Drawer 2: 25 */}
         <group ref={drawer25Ref} position={[0, 0, 0.12]}>
           <mesh position={[0, 0, -0.25]}>
             <boxGeometry args={[1.34, 0.48, 0.85]} />
@@ -96,8 +167,8 @@ function HeroOfficeScene({
             <boxGeometry args={[1.42, 0.54, 0.06]} />
             <meshStandardMaterial
               color="#1f4938"
-              emissive="#ff9635"
-              emissiveIntensity={0.28}
+              emissive="#ff6b00"
+              emissiveIntensity={0.32}
               roughness={0.42}
             />
           </mesh>
@@ -105,7 +176,6 @@ function HeroOfficeScene({
             <boxGeometry args={[0.42, 0.06, 0.05]} />
             <meshStandardMaterial color="#d4a64e" metalness={0.9} roughness={0.2} />
           </mesh>
-          <pointLight position={[0, 0.2, 0.1]} color="#ff9635" intensity={3.2} distance={2.5} />
         </group>
 
         {/* Drawer 3: TOMORROW */}
@@ -119,15 +189,16 @@ function HeroOfficeScene({
         </mesh>
       </group>
 
-      {/* Miss Minutes Hologram peeking behind cabinet & tracking cursor */}
+      {/* Center-Stage Interactive 3D Hologram Miss Minutes */}
       <MissMinutes3D
-        animationState={hoverDrawer ? 'Pointing' : 'Peeking'}
+        animationState={hoverDrawer ? 'Pointing' : 'Waving'}
         reducedMotion={reducedMotion}
         displayMode="hologram"
         trackCursor
-        position={[-0.78, -0.58, -0.15]}
-        rotation={[0, 0.22, 0]}
-        scale={0.76}
+        onClockSpin={() => soundEngine.playSfx('gear', soundEnabled)}
+        position={[-0.36, -0.96, 0.28]}
+        rotation={[0, 0.12, 0]}
+        scale={0.96}
       />
     </>
   );
@@ -141,11 +212,9 @@ interface HeroSectionProps {
 
 export function HeroSection({ webglSupported, headingRef, introOpen }: HeroSectionProps) {
   const { state, effectiveReducedMotion, collectFragment } = useExperience();
+  const [hoverDrawer, setHoverDrawer] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const nearViewport = useNearViewport(sectionRef, '350px');
-  const [hoverDrawer, setHoverDrawer] = useState(false);
-
-  const hasHeroFragment = state.collectedFragments.includes('frag-hero');
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({
@@ -153,6 +222,8 @@ export function HeroSection({ webglSupported, headingRef, introOpen }: HeroSecti
       block: 'start',
     });
   };
+
+  const hasHeroFragment = state.collectedFragments.includes('frag-hero');
 
   return (
     <section id="hero-chapter" ref={sectionRef} className="hero-office-section">
@@ -205,14 +276,18 @@ export function HeroSection({ webglSupported, headingRef, introOpen }: HeroSecti
               <span>DISCOVER THE IMPOSSIBLE</span>
             </button>
           </div>
+          <p className="hero-click-hint">
+            Tip: Move your cursor to guide Miss Minutes&apos; eyes, hover close for a wink, or click her dial to spin her clock-hand eyebrows 360°.
+          </p>
         </div>
 
-        {/* 3D Filing Cabinet Visual Stage */}
+        {/* Dark Obsidian 3D Temporal Prism & Miss Minutes Hologram Stage */}
         <div className="hero-3d-cabinet-wrap">
           {webglSupported && nearViewport && !introOpen ? (
             <WebGLErrorBoundary
               fallback={
                 <div className="hero-cabinet-static">
+                  <MissMinutesFallback animationState="Waving" crtMonitor />
                   <div className="static-drawer">TODAY</div>
                   <div className="static-drawer is-glowing">25 · UNREGISTERED</div>
                   <div className="static-drawer">TOMORROW</div>
@@ -221,11 +296,15 @@ export function HeroSection({ webglSupported, headingRef, introOpen }: HeroSecti
             >
               <Canvas
                 dpr={[1, 1.5]}
-                camera={{ position: [0, 0.2, 4.1], fov: 40 }}
-                gl={{ alpha: true, antialias: true }}
+                camera={{ position: [0, 0.15, 4.35], fov: 42 }}
+                gl={{ antialias: true, powerPreference: 'high-performance' }}
                 style={{ width: '100%', height: '100%' }}
               >
-                <HeroOfficeScene reducedMotion={effectiveReducedMotion} hoverDrawer={hoverDrawer} />
+                <HeroOfficeScene
+                  reducedMotion={effectiveReducedMotion}
+                  hoverDrawer={hoverDrawer}
+                  soundEnabled={state.soundEnabled}
+                />
               </Canvas>
             </WebGLErrorBoundary>
           ) : (

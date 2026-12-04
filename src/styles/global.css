@@ -1037,13 +1037,20 @@ textarea {
   gap: 0.8rem;
 }
 
+.hero-click-hint {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--color-cream-subtle);
+}
+
 .hero-3d-cabinet-wrap {
   position: relative;
-  height: clamp(320px, 44vw, 430px);
+  height: clamp(350px, 46vw, 460px);
   border-radius: var(--radius-lg);
-  border: 1.5px solid var(--color-gold-dim);
-  background: radial-gradient(circle at 50% 45%, rgba(25, 59, 45, 0.65), rgba(8, 13, 11, 0.94));
-  box-shadow: var(--shadow-archive);
+  border: 1px solid rgba(255, 140, 0, 0.35);
+  background: #0b0a09;
+  box-shadow: var(--shadow-archive), 0 0 36px rgba(255, 140, 0, 0.14);
   overflow: hidden;
 }
 

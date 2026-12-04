@@ -535,16 +535,18 @@ function IntroStageRig({
           3D CHRONO-PRISM (CONCENTRIC ASTROLABE RINGS + 24 DARK GLASS WEDGES + 25TH WEDGE)
           ===================================================================== */}
       <group ref={chronoPrismRef} position={[0, 0.1, -0.15]}>
-        {/* Outer Ring 1: Smoked Glass + Brushed Brass */}
+        {/* Outer Ring 1: Smoked Glass (transmission) + Brushed Brass */}
         <group ref={ring1Ref}>
           <mesh>
             <torusGeometry args={[2.32, 0.09, 18, 72]} />
             <meshPhysicalMaterial
               color="#1c1916"
+              transmission={0.72}
+              thickness={0.22}
               roughness={0.14}
-              metalness={0.25}
+              metalness={0.2}
               transparent
-              opacity={0.48}
+              opacity={0.56}
             />
           </mesh>
           <mesh>
@@ -553,16 +555,18 @@ function IntroStageRig({
           </mesh>
         </group>
 
-        {/* Middle Ring 2: Smoked Glass + Brushed Brass */}
+        {/* Middle Ring 2: Smoked Glass (transmission) + Brushed Brass */}
         <group ref={ring2Ref}>
           <mesh>
             <torusGeometry args={[1.96, 0.075, 16, 68]} />
             <meshPhysicalMaterial
               color="#221d18"
-              roughness={0.16}
-              metalness={0.3}
+              transmission={0.68}
+              thickness={0.2}
+              roughness={0.15}
+              metalness={0.25}
               transparent
-              opacity={0.46}
+              opacity={0.54}
             />
           </mesh>
           <mesh>
@@ -571,16 +575,18 @@ function IntroStageRig({
           </mesh>
         </group>
 
-        {/* Inner Ring 3: Gyroscope Brass & Amber Rim */}
+        {/* Inner Ring 3: Gyroscope Smoked Glass + Brass & Amber Rim */}
         <group ref={ring3Ref}>
           <mesh>
             <torusGeometry args={[1.64, 0.055, 16, 64]} />
             <meshPhysicalMaterial
               color="#292119"
+              transmission={0.64}
+              thickness={0.18}
               roughness={0.14}
-              metalness={0.35}
+              metalness={0.3}
               transparent
-              opacity={0.44}
+              opacity={0.52}
             />
           </mesh>
           <mesh>
