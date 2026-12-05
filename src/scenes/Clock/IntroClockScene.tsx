@@ -23,7 +23,7 @@ interface IntroClockSceneProps {
   sequenceStartMs?: number;
 }
 
-function createCounterPlateTexture(displayText: string, highlightAmber: boolean): THREE.CanvasTexture {
+function createCounterPlateTexture(displayText: string, mode: 'counting' | 'breach' | 'pocket'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 256;
@@ -31,17 +31,22 @@ function createCounterPlateTexture(displayText: string, highlightAmber: boolean)
   if (ctx) {
     ctx.fillStyle = '#0b0a09';
     ctx.fillRect(0, 0, 768, 256);
-    ctx.strokeStyle = highlightAmber ? 'rgba(255, 140, 0, 0.85)' : 'rgba(212, 166, 78, 0.45)';
+    ctx.strokeStyle =
+      mode === 'breach'
+        ? '#10b981'
+        : mode === 'pocket'
+          ? 'rgba(16, 185, 129, 0.9)'
+          : 'rgba(255, 183, 3, 0.52)';
     ctx.lineWidth = 8;
     ctx.strokeRect(10, 10, 748, 236);
 
-    ctx.fillStyle = highlightAmber ? '#ff9e00' : '#eae0d5';
-    ctx.font = '700 132px "IBM Plex Mono", Consolas, monospace';
+    ctx.fillStyle = mode === 'breach' ? '#10b981' : mode === 'pocket' ? '#34d399' : '#ffb703';
+    ctx.font = '700 120px "IBM Plex Mono", Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (highlightAmber) {
-      ctx.shadowColor = 'rgba(255, 140, 0, 0.78)';
-      ctx.shadowBlur = 24;
+    if (mode !== 'counting') {
+      ctx.shadowColor = 'rgba(16, 185, 129, 0.85)';
+      ctx.shadowBlur = 26;
     }
     ctx.fillText(displayText, 384, 132);
   }
@@ -233,6 +238,9 @@ function IntroStageRig({
   const glassWedgeRefs = useRef<Array<THREE.Mesh | null>>([]);
   const crystal25Ref = useRef<THREE.Mesh>(null);
   const shockWaveRef = useRef<THREE.Mesh>(null);
+  const slashBeamRef = useRef<THREE.Mesh>(null);
+  const filamentLeftRef = useRef<THREE.Mesh>(null);
+  const filamentRightRef = useRef<THREE.Mesh>(null);
   const emitterBeamRef = useRef<THREE.Mesh>(null);
   const counterPlateRef = useRef<THREE.Mesh>(null);
   const particlesRef = useRef<THREE.Points>(null);
@@ -282,16 +290,22 @@ function IntroStageRig({
     };
   }, [darkWedgeGeo, crystalWedgeGeo]);
 
-  // Digital counter flips: 23:59:55..59 -> 24:00 (at split crack) -> 25:00 (when 25th prism locks!)
+  // Digital counter flips: 23:59:55..59 -> 24:00:00 (emerald slash!) -> 24:00:01 (60-min pocket!)
   const counterLabel = isSplitSettled
-    ? '25:00'
+    ? '24:00:01'
     : phase === 'anomaly'
-      ? '24:00'
+      ? '24:00:00'
       : `23:59:${String(seconds).padStart(2, '0')}`;
 
+  const counterMode: 'counting' | 'breach' | 'pocket' = isSplitSettled
+    ? 'pocket'
+    : phase === 'anomaly'
+      ? 'breach'
+      : 'counting';
+
   const counterTex = useMemo(
-    () => createCounterPlateTexture(counterLabel, splitDone),
-    [counterLabel, splitDone]
+    () => createCounterPlateTexture(counterLabel, counterMode),
+    [counterLabel, counterMode]
   );
   useEffect(() => () => counterTex.dispose(), [counterTex]);
 
@@ -430,17 +444,41 @@ function IntroStageRig({
       crystal25Ref.current.visible = cs > 0.03;
     }
 
-    // 5. Warm Amber Shockwave during Temporal Split (1.2s - 2.5s)
+    // 5. Loki Emerald Energy Slash & Breach Shockwave (at 24:00:00 -> 24:00:01)
     if (shockWaveRef.current) {
       const activeShock = (phase === 'anomaly' || phase === 'reveal25') && !reducedMotion;
       shockWaveRef.current.visible = activeShock;
       if (activeShock && splitStartRef.current !== null) {
         const el = Math.max(0, (performance.now() - splitStartRef.current) / 1000);
-        const sScale = 0.3 + el * 2.8;
+        const sScale = 0.35 + el * 3.1;
         shockWaveRef.current.scale.setScalar(sScale);
         const mat = shockWaveRef.current.material as THREE.MeshBasicMaterial;
-        mat.opacity = Math.max(0, 0.72 - el * 0.55);
+        mat.opacity = Math.max(0, 0.85 - el * 0.58);
       }
+    }
+
+    if (slashBeamRef.current) {
+      const slashOpacity = phase === 'anomaly' ? 0.92 : phase === 'reveal25' ? 0.48 : isSplitSettled ? 0.16 : 0;
+      const mat = slashBeamRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = THREE.MathUtils.damp(mat.opacity, slashOpacity, 8, dt);
+      slashBeamRef.current.visible = mat.opacity > 0.01;
+    }
+
+    // Horizontal Sacred Timeline filaments part cleanly on emerald slash
+    if (filamentLeftRef.current && filamentRightRef.current) {
+      const splitOffset = splitDone ? 1.55 : 0;
+      filamentLeftRef.current.position.x = THREE.MathUtils.damp(
+        filamentLeftRef.current.position.x,
+        -2.6 - splitOffset,
+        6,
+        dt
+      );
+      filamentRightRef.current.position.x = THREE.MathUtils.damp(
+        filamentRightRef.current.position.x,
+        2.6 + splitOffset,
+        6,
+        dt
+      );
     }
 
     // 6. Vertical Hologram Beam shooting out of brass emitter core (2.5s - 3.5s+)
@@ -521,8 +559,18 @@ function IntroStageRig({
       <pointLight
         position={[0, 0.2, 2.2]}
         intensity={splitDone ? 18 : 6}
-        color="#ff8c00"
+        color={phase === 'anomaly' ? '#10b981' : '#ff8c00'}
       />
+
+      {/* Horizontal Golden Sacred Timeline Filaments (Part on Emerald Breach) */}
+      <mesh ref={filamentLeftRef} position={[-2.6, 0.1, -0.35]}>
+        <boxGeometry args={[5.2, 0.045, 0.045]} />
+        <meshStandardMaterial color="#ffb703" emissive="#ff9e00" emissiveIntensity={1.4} />
+      </mesh>
+      <mesh ref={filamentRightRef} position={[2.6, 0.1, -0.35]}>
+        <boxGeometry args={[5.2, 0.045, 0.045]} />
+        <meshStandardMaterial color="#ffb703" emissive="#ff9e00" emissiveIntensity={1.4} />
+      </mesh>
 
       {/* Deep Dark Clock Gears for 0.0s - 1.2s Camera Dive Tunnel */}
       <group position={[0, 0, 0]}>
@@ -624,16 +672,16 @@ function IntroStageRig({
             </mesh>
           ))}
 
-          {/* The 25th Glowing Amber-Orange Crystal Wedge */}
+          {/* The 25th Glowing Temporal Pocket Wedge (Loki Emerald Breach -> Amber/Emerald Pocket) */}
           <mesh ref={crystal25Ref} geometry={crystalWedgeGeo} position={[0, 0.55, -1.8]} scale={0.01} visible={false}>
             <meshPhysicalMaterial
-              color="#ff8c00"
-              emissive="#ff6b00"
-              emissiveIntensity={1.65}
+              color={phase === 'anomaly' ? '#10b981' : '#34d399'}
+              emissive="#10b981"
+              emissiveIntensity={1.75}
               roughness={0.12}
               metalness={0.15}
               transparent
-              opacity={0.86}
+              opacity={0.88}
             />
           </mesh>
 
@@ -644,19 +692,25 @@ function IntroStageRig({
           </mesh>
           <mesh position={[0, 0, 0.12]}>
             <ringGeometry args={[0.14, 0.25, 28]} />
-            <meshBasicMaterial color={splitDone ? '#ff9e00' : '#ffb703'} side={THREE.DoubleSide} />
+            <meshBasicMaterial color={splitDone ? '#10b981' : '#ffb703'} side={THREE.DoubleSide} />
           </mesh>
 
-          {/* Digital Counter Plate below Center Core (23:59:55..59 -> 24:00 -> 25:00) */}
+          {/* Digital Counter Plate below Center Core (23:59:58..59 -> 24:00:00 -> 24:00:01) */}
           <mesh ref={counterPlateRef} position={[0, -0.58, 0.16]}>
             <planeGeometry args={[1.18, 0.38]} />
             <meshBasicMaterial map={counterTex} />
           </mesh>
 
-          {/* Warm Amber Temporal Split Shockwave */}
+          {/* Loki Emerald Energy Slash Diagonal Beam at 24:00:00 */}
+          <mesh ref={slashBeamRef} position={[0, 0.15, 0.28]} rotation={[0, 0, -0.38]} visible={false}>
+            <planeGeometry args={[0.14, 4.6]} />
+            <meshBasicMaterial color="#10b981" transparent opacity={0} side={THREE.DoubleSide} />
+          </mesh>
+
+          {/* Emerald Breach Shockwave at Temporal Split */}
           <mesh ref={shockWaveRef} position={[0, 0, 0.18]} visible={false}>
-            <ringGeometry args={[0.92, 1.04, 48]} />
-            <meshBasicMaterial color="#ff9e00" transparent opacity={0.72} side={THREE.DoubleSide} />
+            <ringGeometry args={[0.92, 1.06, 48]} />
+            <meshBasicMaterial color="#10b981" transparent opacity={0.85} side={THREE.DoubleSide} />
           </mesh>
 
           {/* Vertical Beam of Warm Orange Light Shooting From Dial Center */}

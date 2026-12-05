@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Pause, Play, RotateCcw, ArrowRight, Captions } from 'lucide-react';
-import { INTRO_DIALOGUE } from '../../../data/dialogue';
+import {
+  Volume2,
+  VolumeX,
+  Pause,
+  Play,
+  RotateCcw,
+  ArrowRight,
+  Captions,
+  Sparkles,
+} from 'lucide-react';
+import { INTRO_DIALOGUE, LOKI_VARIANT_NOTE } from '../../../data/dialogue';
 import { useExperience } from '../../../context/ExperienceContext';
 import { soundEngine } from '../../audio/soundEngine';
 import { IntroClockScene, IntroStagePhase } from '../../../scenes/Clock/IntroClockScene';
@@ -13,7 +22,27 @@ interface OpeningSequenceProps {
   replayToken: number;
   startVoiced: boolean;
   onHearMissMinutes: () => void;
-  onComplete: (viaSkip: boolean) => void;
+  onComplete: (viaSkip: boolean, scrollTargetId?: string) => void;
+}
+
+/** Minimalist glowing SVG icon of Loki's horned silhouette inside the Temporal Breach Rift Badge */
+function LokiHornsRiftIcon() {
+  return (
+    <svg
+      viewBox="0 0 64 48"
+      className="loki-horns-svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M19 36 C12 24 8 11 16 4 C15 14 19 22 25 27 L32 25 L39 27 C45 22 49 14 48 4 C56 11 52 24 45 36 L41 42 L32 39 L23 42 Z"
+        fill="rgba(16, 185, 129, 0.24)"
+        stroke="#10b981"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <circle cx="32" cy="33" r="3.2" fill="#34d399" />
+    </svg>
+  );
 }
 
 export function OpeningSequence({
@@ -32,6 +61,7 @@ export function OpeningSequence({
   const [speaking, setSpeaking] = useState<boolean>(false);
   const [paused, setPaused] = useState<boolean>(false);
   const [hologramMode, setHologramMode] = useState<boolean>(true);
+  const [perspective, setPerspective] = useState<'tva' | 'loki'>('tva');
   const [sequenceStartMs, setSequenceStartMs] = useState<number>(() => performance.now());
 
   const runIdRef = useRef<number>(0);
@@ -46,7 +76,7 @@ export function OpeningSequence({
 
   const waitWhileUnpaused = useCallback(async (ms: number, runId: number): Promise<boolean> => {
     let remaining = ms;
-    const step = 120;
+    const step = 100;
     while (remaining > 0) {
       if (runIdRef.current !== runId) return false;
       if (!pausedRef.current) {
@@ -79,30 +109,30 @@ export function OpeningSequence({
     setSequenceStartMs(performance.now());
 
     const run = async () => {
-      // 0.0s - 1.2s: Camera Dive through dark clock gears (23:59:55 -> 23:59:59)
+      // Sacred Timeline ticks 23:59:55..58 -> 23:59:59
       for (let s = 55; s <= 59; s += 1) {
         if (runIdRef.current !== myRun) return;
         setSeconds(s);
         if (soundEnabledRef.current) soundEngine.playSfx('tick');
-        if (!(await waitWhileUnpaused(effectiveReducedMotion ? 120 : 240, myRun))) return;
+        if (!(await waitWhileUnpaused(effectiveReducedMotion ? 110 : 220, myRun))) return;
       }
 
-      // 1.2s - 1.85s: The Temporal Split (24-hour glass dial cracks open with amber shockwave)
+      // At 24:00:00: Emerald-green energy slash (#10B981) splits the Sacred Timeline
       setPhase('anomaly');
       if (soundEnabledRef.current) soundEngine.playSfx('glitch');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 350 : 650, myRun))) return;
+      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 320 : 620, myRun))) return;
 
-      // 1.85s - 2.5s: 25th Amber Crystal Wedge locks in, counter turns 24:00 -> 25:00
+      // Opens into the glowing 60-minute pocket (24:00:01) with Loki horned rift badge
       setPhase('reveal25');
       if (soundEnabledRef.current) soundEngine.playSfx('portal');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 350 : 650, myRun))) return;
+      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 320 : 580, myRun))) return;
 
-      // 2.5s - 3.5s: Vertical warm orange beam & Miss Minutes spirals upward + mid-air spin & wave
+      // Miss Minutes pops in with expressive clock-hand eyebrows & white gloves
       setPhase('falling');
       if (soundEnabledRef.current) soundEngine.playSfx('bounce');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 320 : 1000, myRun))) return;
+      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 260 : 750, myRun))) return;
 
-      // 3.5s+: Settled beside frosted-glass hero card ("Time Isn't Fixed...") + cursor eye tracking
+      // Interactive Hero state ("Loki Broke the 24-Hour Clock. Claim Your 25th.")
       setPhase('dialogue');
       for (let i = 0; i < INTRO_DIALOGUE.lines.length; i += 1) {
         if (runIdRef.current !== myRun) return;
@@ -114,22 +144,15 @@ export function OpeningSequence({
 
         const outcome = await soundEngine.speakLine(INTRO_DIALOGUE.lines[i], {
           voiced: voicedRef.current,
-          silentDurationMs: effectiveReducedMotion ? 1600 : i === 0 ? 4400 : 2600,
+          silentDurationMs: effectiveReducedMotion ? 1400 : i === 0 ? 4400 : 2600,
           onSpeakingChange: (val) => {
             if (runIdRef.current === myRun) setSpeaking(val);
           },
         });
         if (runIdRef.current !== myRun) return;
         if (outcome === 'cancelled' && runIdRef.current === myRun) {
-          await waitWhileUnpaused(1100, myRun);
+          await waitWhileUnpaused(900, myRun);
         }
-      }
-
-      setPhase('portal');
-      if (!(await waitWhileUnpaused(effectiveReducedMotion ? 300 : 750, myRun))) return;
-
-      if (runIdRef.current === myRun) {
-        onComplete(false);
       }
     };
 
@@ -139,7 +162,7 @@ export function OpeningSequence({
       runIdRef.current += 1;
       soundEngine.stopSpeech();
     };
-  }, [isOpen, replayToken, effectiveReducedMotion, waitWhileUnpaused, onComplete]);
+  }, [isOpen, replayToken, effectiveReducedMotion, waitWhileUnpaused]);
 
   if (!isOpen) return null;
 
@@ -152,6 +175,14 @@ export function OpeningSequence({
     soundEngine.setPaused(next);
   };
 
+  const handleStepIntoHour = () => {
+    runIdRef.current += 1;
+    soundEngine.stopSpeech();
+    soundEngine.playSfx('portal', state.soundEnabled);
+    setSpeaking(false);
+    onComplete(false, 'rules-possibilities-chapter');
+  };
+
   const handleSkip = () => {
     runIdRef.current += 1;
     soundEngine.stopSpeech();
@@ -160,7 +191,7 @@ export function OpeningSequence({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (effectiveReducedMotion || !sectionRef.current) return;
+    if (effectiveReducedMotion || !sectionRef.current || e.pointerType === 'touch') return;
     const rect = sectionRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -174,7 +205,8 @@ export function OpeningSequence({
     sectionRef.current?.style.setProperty('--intro-py', '0');
   };
 
-  const isRevealed25 =
+  const isBreachOrLater =
+    phase === 'anomaly' ||
     phase === 'reveal25' ||
     phase === 'falling' ||
     phase === 'landing' ||
@@ -182,24 +214,43 @@ export function OpeningSequence({
     phase === 'dialogue' ||
     phase === 'portal';
 
+  const isPocketOpen =
+    phase === 'reveal25' ||
+    phase === 'falling' ||
+    phase === 'landing' ||
+    phase === 'confused' ||
+    phase === 'dialogue' ||
+    phase === 'portal';
+
+  const showMissMinutes =
+    phase === 'falling' ||
+    phase === 'landing' ||
+    phase === 'confused' ||
+    phase === 'dialogue' ||
+    phase === 'portal';
+
+  const digitalReadout = isPocketOpen
+    ? '24:00:01'
+    : phase === 'anomaly'
+      ? '24:00:00'
+      : `23:59:${String(seconds).padStart(2, '0')}`;
+
   const fallbackStage = (
-    <div className={`opening-svg-fallback ${isRevealed25 ? 'is-revealed-25' : ''}`}>
+    <div className={`opening-svg-fallback ${isPocketOpen ? 'is-revealed-25' : ''}`}>
       <div className="fallback-3d-floor" aria-hidden="true" />
       <div className="fallback-gyro-stage" aria-hidden="true">
         <div className="gyro-ring gyro-ring-1" />
         <div className="gyro-ring gyro-ring-2" />
         <div className="gyro-ring gyro-ring-3" />
       </div>
-      <div className={`fallback-digital-clock ${phase === 'anomaly' ? 'is-splitting' : ''}`}>
-        {isRevealed25 ? '25:00' : phase === 'anomaly' ? '24:00' : `23:59:${String(seconds).padStart(2, '0')}`}
-      </div>
-      {(phase === 'dialogue' || phase === 'landing' || phase === 'confused' || phase === 'falling') && (
+      {showMissMinutes && (
         <MissMinutesFallback
           animationState={phase === 'confused' ? 'Thinking' : speaking ? 'Speaking' : 'Waving'}
           speaking={speaking}
           crtMonitor
+          animated={!effectiveReducedMotion}
           className="opening-fallback-char"
-          label="Miss Minutes waving on vintage green filing cabinet"
+          label="Miss Minutes waving beside the emerald temporal breach"
         />
       )}
     </div>
@@ -210,21 +261,21 @@ export function OpeningSequence({
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointerTilt}
-      className={`opening-sequence ${phase === 'anomaly' ? 'is-anomaly' : ''} ${phase === 'portal' ? 'is-exiting' : ''} ${isRevealed25 ? 'is-portal-open' : ''}`}
-      aria-label="Opening sequence: The Midnight Anomaly and Miss Minutes' Grand Entrance"
+      className={`opening-sequence ${phase === 'anomaly' ? 'is-anomaly' : ''} ${
+        phase === 'portal' ? 'is-exiting' : ''
+      } ${isPocketOpen ? 'is-portal-open' : ''}`}
+      aria-label="Opening sequence: TVA TemPad OS, Loki's Emerald Breach, and Miss Minutes"
       role="region"
     >
+      <div className="opening-tva-grid" aria-hidden="true" />
       <div className="opening-film-grain" aria-hidden="true" />
       <div className="opening-3d-vignette" aria-hidden="true" />
 
+      {/* Top TVA Brutalist TemPad Status Bar */}
       <div className="opening-hud-top">
-        <div className="opening-chapter-tag">
-          <span className="brass-dot" aria-hidden="true" />
-          <span>
-            {phase === 'counting' || phase === 'anomaly' || phase === 'reveal25'
-              ? 'CHAPTER 00 · THE MIDNIGHT ANOMALY'
-              : 'CHAPTER 01 · MEET MISS MINUTES'}
-          </span>
+        <div className="opening-tempad-bar" role="status">
+          <span className="tempad-dot" aria-hidden="true" />
+          <span>TIME VARIANCE AUTHORITY // TEMPAD OS v25.0 // FOR ALL TIME. ALWAYS.</span>
         </div>
 
         <div className="opening-utility-controls">
@@ -279,6 +330,33 @@ export function OpeningSequence({
         </div>
       </div>
 
+      {/* Horizontal Golden Sacred Timeline Filament + Live Digital Readout + Emerald Breach Slash */}
+      <div className="sacred-timeline-hud">
+        <div className="sacred-timeline-readout-row">
+          <span className="sacred-filament-label">SACRED TIMELINE FILAMENT</span>
+          <strong
+            className={`sacred-digital-readout ${
+              phase === 'anomaly' ? 'is-breach' : isPocketOpen ? 'is-pocket' : ''
+            }`}
+            aria-live="polite"
+          >
+            {digitalReadout}
+          </strong>
+        </div>
+
+        <div
+          className={`sacred-filament-track ${isBreachOrLater ? 'is-split' : ''}`}
+          aria-hidden="true"
+        >
+          <span className="filament-beam filament-left" />
+          <span className="filament-pocket-gap">
+            {isPocketOpen && <span className="pocket-60m-label">+60:00 POCKET OPEN</span>}
+          </span>
+          <span className="filament-beam filament-right" />
+          {isBreachOrLater && <span className="loki-emerald-slash" />}
+        </div>
+      </div>
+
       {/* 3D Canvas Stage */}
       <div className="opening-3d-viewport">
         {webglSupported ? (
@@ -296,31 +374,90 @@ export function OpeningSequence({
           fallbackStage
         )}
 
-        {/* Anomaly Diagnostic Overlay (1.2s - 2.5s) */}
+        {/* 24:00:00 -> 24:00:01 Emerald Rift Diagnostic & Loki Horned Silhouette Badge */}
         {(phase === 'anomaly' || phase === 'reveal25') && (
           <div className="anomaly-banner-overlay" role="status" aria-live="polite">
-            <p className="anomaly-line-1">TEMPORAL ANOMALY DETECTED</p>
-            <p className="anomaly-line-2">UNREGISTERED TIME DISCOVERED</p>
-            <p className="anomaly-line-3">+60 MINUTES</p>
-            {phase === 'reveal25' && <div className="anomaly-reveal-25">25:00</div>}
+            <div className="loki-rift-badge">
+              <LokiHornsRiftIcon />
+              <div className="loki-rift-meta">
+                <p className="anomaly-line-1">TEMPORAL ANOMALY DETECTED</p>
+                <p className="anomaly-line-2">UNREGISTERED TIME DISCOVERED</p>
+                <p className="anomaly-line-3">+60 MINUTES · EMERALD RIFT {digitalReadout}</p>
+              </div>
+            </div>
+            {phase === 'reveal25' && <div className="anomaly-reveal-25">24:00:01</div>}
           </div>
         )}
 
-        {/* Frosted-Glass Floating UI Headline Panel (2.5s+ Materialize & Hero Hold) */}
-        {(phase === 'falling' || phase === 'dialogue' || phase === 'portal') && (
-          <div className="glassmorphic-intro-hero">
-            <span className="glass-badge">HOUR 25 · 24:00 → 25:00</span>
+        {/* Interactive Perspective Glassmorphic Intro Card (TVA Orientation vs Loki's Variant Note) */}
+        {showMissMinutes && (
+          <div
+            className={`glassmorphic-intro-hero ${perspective === 'loki' ? 'is-loki-mode' : ''}`}
+          >
+            <div className="intro-perspective-top">
+              <span className="loki-mini-rift-pill">
+                <LokiHornsRiftIcon />
+                <span>BREACH 24:00:01</span>
+              </span>
+
+              <div
+                className="intro-perspective-switch"
+                role="tablist"
+                aria-label="Intro story perspective toggle"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={perspective === 'tva'}
+                  className={`perspective-pill-btn ${perspective === 'tva' ? 'is-active' : ''}`}
+                  onClick={() => {
+                    soundEngine.playSfx('tick', state.soundEnabled);
+                    setPerspective('tva');
+                  }}
+                >
+                  TVA Orientation
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={perspective === 'loki'}
+                  className={`perspective-pill-btn is-loki ${
+                    perspective === 'loki' ? 'is-active' : ''
+                  }`}
+                  onClick={() => {
+                    soundEngine.playSfx('portal', state.soundEnabled);
+                    setPerspective('loki');
+                  }}
+                >
+                  Loki&apos;s Variant Note
+                </button>
+              </div>
+            </div>
+
+            <span className="glass-badge">
+              {perspective === 'loki'
+                ? LOKI_VARIANT_NOTE.badge
+                : 'TVA ORIENTATION // MISS MINUTES GUIDE'}
+            </span>
             <h2 className="glass-intro-headline">
-              Time Isn&apos;t Fixed. We Found the 25th Hour.
+              Loki Broke the 24-Hour Clock. Claim Your 25th.
             </h2>
-            <p className="glass-intro-sub">
-              Move your cursor over the 3D Chrono-Prism or near Miss Minutes&apos; dial—hover close to see her tilt &amp; wink!
-            </p>
+
+            {perspective === 'tva' ? (
+              <p className="glass-intro-sub">
+                <strong>Miss Minutes:</strong> “Well, sugar, Loki just tore clean past 24:00:00—and I&apos;m here to guide you through your brand-new extra 60 minutes without melting the timeline!”
+              </p>
+            ) : (
+              <div className="loki-variant-note-body">
+                <p className="glass-intro-sub">“{LOKI_VARIANT_NOTE.note}”</p>
+                <span className="loki-variant-signature">{LOKI_VARIANT_NOTE.signature}</span>
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {/* Bottom Frosted-Glass Speech Card & Primary Controls */}
+      {/* Bottom Glassmorphic Speech Card & Interactive Hero Controls */}
       <div className="opening-hud-bottom">
         {state.captionsEnabled && (
           <div className="vintage-speech-bubble" role="status" aria-live="polite">
@@ -331,18 +468,27 @@ export function OpeningSequence({
             ) : (
               <p className="bubble-hint">
                 {phase === 'counting'
-                  ? `Diving through the 24-hour clockworks: 23:59:${String(seconds).padStart(2, '0')}`
+                  ? `Sacred Timeline steady at 23:59:${String(seconds).padStart(2, '0')} — approaching midnight threshold…`
                   : phase === 'anomaly'
-                    ? '24:00 — Temporal split shockwave cracking the dial…'
+                    ? '24:00:00 — Emerald energy slash tears open the Sacred Timeline!'
                     : phase === 'reveal25'
-                      ? '25:00 — The 25th amber crystal wedge locks into place!'
-                      : 'Vertical hologram beam ignites — Miss Minutes materializing!'}
+                      ? '24:00:01 — A 60-minute emerald pocket opens inside the rift!'
+                      : 'Miss Minutes pops in beside the breach to start your orientation!'}
               </p>
             )}
           </div>
         )}
 
         <div className="opening-cta-group" role="group" aria-label="Introduction actions">
+          <button
+            type="button"
+            className="btn-emerald-amber-cta"
+            onClick={handleStepIntoHour}
+          >
+            <Sparkles size={16} aria-hidden="true" />
+            <span>STEP INTO THE 25TH HOUR</span>
+          </button>
+
           <button
             ref={hearBtnRef}
             type="button"

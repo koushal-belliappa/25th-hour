@@ -23,10 +23,17 @@ export const INTRO_DIALOGUE: DialogueCue = {
   speaker: 'Miss Minutes',
   audioSrc: findLocalAudio('intro-1'),
   lines: [
-    'Well, look at you stepping outside the fourth dimension! Welcome to The 25th Hour, sugar. Move your cursor around—take a good look at your brand-new 60 minutes before we go over the ground rules!',
-    "Now remember, sugar—those extra sixty minutes still fall under strict Bureau oversight! No sloppy improvising.",
-    'Follow the ground rules below step by step, pick your dream file cleanly, and claim your official golden pass before midnight resumes!',
+    "Well, look at that—Loki just went and tore the 24-hour limit wide open! Welcome to The 25th Hour, sugar. I'm Miss Minutes, and I'm here to guide you through your brand-new extra 60 minutes!",
+    'Now remember—even borrowed Variant time falls under strict TVA protocol! Look over the ground rules before you go exploring.',
+    'Follow the rules below step by step, pick how to spend your bonus hour, and claim your golden pass before midnight catches up!',
   ],
+};
+
+export const LOKI_VARIANT_NOTE = {
+  badge: 'LOKI // VARIANT L1130 // TEMPORAL FRACTURE LOG',
+  headline: 'Loki Broke the 24-Hour Clock. Claim Your 25th.',
+  note: "Glorious purpose shouldn't be rationed into twenty-four tedious hours. I pried open a neat sixty-minute pocket at 24:00:01—don't let that cheerful little cartoon clock boss you out of enjoying it.",
+  signature: '— Loki, God of Mischief (Unregistered Variant)',
 };
 
 export const CABINET_DIALOGUE: DialogueCue = {

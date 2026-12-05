@@ -78,7 +78,7 @@ function ExperienceAppShell() {
   }, [updateState]);
 
   const handleIntroComplete = useCallback(
-    (viaSkip: boolean) => {
+    (viaSkip: boolean, scrollTargetId?: string) => {
       soundEngine.stopSpeech();
       if (viaSkip) {
         pendingSkipFocusRef.current = true;
@@ -86,9 +86,18 @@ function ExperienceAppShell() {
       }
       updateState((prev) => ({ ...prev, introCompleted: true }));
       setIntroOpen(false);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (scrollTargetId) {
+        window.setTimeout(() => {
+          document.getElementById(scrollTargetId)?.scrollIntoView({
+            behavior: effectiveReducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }, 120);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     },
-    [updateState]
+    [updateState, effectiveReducedMotion]
   );
 
   const handleReplayIntro = useCallback(() => {

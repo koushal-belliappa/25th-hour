@@ -52,32 +52,45 @@ afterEach(() => {
 });
 
 describe('THE 25TH HOUR — Full Specification Suite', () => {
-  it('runs 23:59:55 -> 23:59:59 anomaly -> 25 reveal -> Miss Minutes dialogue & Skip focus transfer', async () => {
+  it('runs Sacred Timeline breach at 24:00:00 -> 24:00:01 pocket, Loki/TVA toggle, STEP CTA, and Skip focus transfer', async () => {
     vi.useFakeTimers();
     render(<App />);
 
+    expect(
+      screen.getByText(/TIME VARIANCE AUTHORITY \/\/ TEMPAD OS v25\.0 \/\/ FOR ALL TIME\. ALWAYS\./i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /STEP INTO THE 25TH HOUR/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Hear Miss Minutes/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Skip Introduction/i })).toBeInTheDocument();
     expect(screen.getAllByText(/23:59:55/).length).toBeGreaterThanOrEqual(1);
 
-    // Advance past 23:59:55..59 (0-1.2s dive) into Temporal Split (1.2-2.5s)
+    // Advance past 23:59:55..59 into 24:00:00 Emerald Energy Slash & Rift Diagnostics
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1950);
+      await vi.advanceTimersByTimeAsync(1250);
     });
     expect(screen.getByText('TEMPORAL ANOMALY DETECTED')).toBeInTheDocument();
     expect(screen.getByText('UNREGISTERED TIME DISCOVERED')).toBeInTheDocument();
-    expect(screen.getByText('+60 MINUTES')).toBeInTheDocument();
+    expect(screen.getByText(/\+60 MINUTES/i)).toBeInTheDocument();
+    expect(document.querySelector('.loki-emerald-slash')).toBeInTheDocument();
+    expect(document.querySelector('.loki-horns-svg')).toBeInTheDocument();
 
-    // Advance past Miss Minutes materialization (2.5-3.5s) into settled hero & speech card
+    // Advance into glowing 24:00:01 60-min pocket & Miss Minutes pop-in
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2200);
     });
+    expect(screen.getByText('24:00:01')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Time Isn't Fixed\. We Found the 25th Hour\./i })
+      screen.getByRole('heading', { name: /Loki Broke the 24-Hour Clock\. Claim Your 25th\./i })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/stepping outside the fourth dimension/i)
+      screen.getByText(/Loki just tore clean past 24:00:00/i)
     ).toBeInTheDocument();
+
+    // Toggle between TVA Orientation and Loki's Variant Note
+    fireEvent.click(screen.getByRole('tab', { name: /Loki's Variant Note/i }));
+    expect(document.querySelector('.glassmorphic-intro-hero.is-loki-mode')).toBeInTheDocument();
+    expect(screen.getByText(/Loki, God of Mischief/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /TVA Orientation/i }));
 
     // Tap Hear Miss Minutes -> starts voiced intro & cancels cleanly when skipped
     fireEvent.click(screen.getByRole('button', { name: /Hear Miss Minutes/i }));
