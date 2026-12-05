@@ -8,6 +8,7 @@ import { useExperience } from '../../../context/ExperienceContext';
 import { useNearViewport } from '../../../hooks/useViewportHooks';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
 import { soundEngine } from '../../audio/soundEngine';
+import { getPreferredCanvasDpr } from '../../../utils/webgl';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -186,7 +187,7 @@ export function TimePortalSection({ webglSupported }: { webglSupported: boolean 
           {webglSupported && !effectiveReducedMotion && nearViewport ? (
             <WebGLErrorBoundary fallback={<div className="portal-fallback-rings" />}>
               <Canvas
-                dpr={[1, 1.5]}
+                dpr={getPreferredCanvasDpr()}
                 camera={{ position: [0, 0, 4.6], fov: 44 }}
                 gl={{ alpha: true, antialias: true }}
                 style={{ width: '100%', height: '100%' }}

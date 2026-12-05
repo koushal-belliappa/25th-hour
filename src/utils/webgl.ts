@@ -15,3 +15,15 @@ export function isWebGLAvailable(): boolean {
     return false;
   }
 }
+
+/**
+ * Caps pixel ratio slightly lower on coarse touch devices (Android/iOS)
+ * to preserve battery life, thermals, and smooth 60 FPS WebGL performance.
+ */
+export function getPreferredCanvasDpr(): [number, number] {
+  if (typeof window === 'undefined') return [1, 1.5];
+  const isCoarseOrNarrow =
+    window.matchMedia?.('(pointer: coarse)').matches ||
+    window.innerWidth <= 899;
+  return isCoarseOrNarrow ? [1, 1.25] : [1, 1.5];
+}

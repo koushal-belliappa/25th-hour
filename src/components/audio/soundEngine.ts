@@ -43,6 +43,15 @@ class SoundEngine {
         window.speechSynthesis.addEventListener?.('voiceschanged', updateVoices);
       }
 
+      // Unlock WebAudio cleanly on first Android / iOS touch gesture when audio is enabled
+      const unlockOnGesture = () => {
+        if (this.soundOn && this.audioCtx?.state === 'suspended') {
+          void this.audioCtx.resume().catch(() => {});
+        }
+      };
+      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+      window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+
       document.addEventListener('visibilitychange', () => {
         this.isTabHidden = document.hidden;
         if (document.hidden) {
@@ -53,6 +62,9 @@ class SoundEngine {
             // ignore
           }
         } else {
+          if (this.soundOn && this.audioCtx?.state === 'suspended') {
+            void this.audioCtx.resume().catch(() => {});
+          }
           this.pauseAmbientForVisibility(false);
           if (!this.paused) {
             try {

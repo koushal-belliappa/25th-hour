@@ -7,6 +7,7 @@ interface MissMinutesFallbackProps {
   label?: string;
   compact?: boolean;
   crtMonitor?: boolean;
+  animated?: boolean;
   stern?: boolean;
   prop?: MissMinutesProp;
 }
@@ -18,6 +19,7 @@ export function MissMinutesFallback({
   label,
   compact = false,
   crtMonitor = false,
+  animated = false,
   stern = false,
   prop = 'none',
 }: MissMinutesFallbackProps) {
@@ -39,9 +41,10 @@ export function MissMinutesFallback({
   const svg = (
     <svg
       viewBox={compact ? '26 26 168 168' : '0 0 220 264'}
-      className={`${className} ${crtMonitor ? 'tva-crt-phosphor-svg' : ''}`}
+      className={`${className} ${crtMonitor ? 'tva-crt-phosphor-svg' : ''} ${animated ? 'is-crt-animated' : ''}`}
       data-stern={isStern ? 'true' : 'false'}
       data-prop={prop}
+      data-crt-animated={animated ? 'true' : undefined}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={!label}
@@ -157,6 +160,7 @@ export function MissMinutesFallback({
                 />
                 {/* Black pie-cut pupil (circle missing triangular upper-right pie slice) */}
                 <path
+                  className="mm-crt-pupil"
                   d={`M ${px} ${py} L ${px + 6.8} ${py - 5.2} A 8.4 8.4 0 1 0 ${px + 7.2} ${py + 3.2} Z`}
                   fill="#2b1d16"
                 />
@@ -167,7 +171,7 @@ export function MissMinutesFallback({
       })}
 
       {/* Central Black Clock Hands Doubling as Expressive Eyebrows / Pointers */}
-      <g transform={`translate(110, ${isStern ? 88 : 92})`}>
+      <g className="mm-crt-brows" transform={`translate(110, ${isStern ? 88 : 92})`}>
         <g transform={`rotate(${hourAngleDeg})`}>
           <path d="M-2.2 0 L-1.6 -26 L-5 -26 L0 -36 L5 -26 L1.6 -26 L2.2 0 Z" fill="#2b1d16" />
         </g>
@@ -215,7 +219,7 @@ export function MissMinutesFallback({
 
       {!compact && (
         /* Right Rubber-Hose Arm & Oversized White Glove with 3 Black Darts */
-        <g>
+        <g className="mm-crt-right-arm">
           <path
             d={isWave ? 'M174 114 Q202 82 194 50' : 'M174 116 Q204 138 194 164'}
             stroke="#2b1d16"
@@ -248,7 +252,7 @@ export function MissMinutesFallback({
 
   if (crtMonitor) {
     return (
-      <div className={`tva-crt-monitor ${compact ? 'is-compact' : ''}`}>
+      <div className={`tva-crt-monitor ${compact ? 'is-compact' : ''} ${animated ? 'is-animated-cameo' : ''}`}>
         <div className="tva-crt-screen">{svg}</div>
       </div>
     );

@@ -6,6 +6,7 @@ import { useExperience } from '../../../context/ExperienceContext';
 import { WORLD_DIALOGUE } from '../../../data/dialogue';
 import { useNearViewport, useSectionScrollProgress } from '../../../hooks/useViewportHooks';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
+import { getPreferredCanvasDpr } from '../../../utils/webgl';
 import { MissMinutesFallback, RuleCornerHologram } from '../../character/MissMinutesFallback';
 
 function MiniatureCityScene({
@@ -131,7 +132,7 @@ export function FrozenWorldSection({ webglSupported }: { webglSupported: boolean
           {webglSupported && nearViewport ? (
             <WebGLErrorBoundary fallback={<div className="world-static-card">Miniature 24:00 City</div>}>
               <Canvas
-                dpr={[1, 1.5]}
+                dpr={getPreferredCanvasDpr()}
                 camera={{ position: [0, 0.95, 4.4], fov: 40 }}
                 gl={{ alpha: true, antialias: true }}
                 style={{ width: '100%', height: '100%' }}

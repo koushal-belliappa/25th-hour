@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MissMinutes3D, MissMinutesAnimationState } from '../MissMinutes/MissMinutes3D';
+import { getPreferredCanvasDpr } from '../../utils/webgl';
 
 export type IntroStagePhase =
   | 'counting' // 0.0s - 1.2s: Camera Dive through dark clock gears + countdown
@@ -704,7 +705,7 @@ export function IntroClockScene(props: IntroClockSceneProps) {
   return (
     <Canvas
       shadows
-      dpr={[1, 1.5]}
+      dpr={getPreferredCanvasDpr()}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >

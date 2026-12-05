@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MissMinutes3D } from '../MissMinutes/MissMinutes3D';
+import { getPreferredCanvasDpr } from '../../utils/webgl';
 
 interface FullPageStage3DProps {
   reducedMotion: boolean;
@@ -332,7 +333,7 @@ export function FullPageStage3D({ reducedMotion }: FullPageStage3DProps) {
   return (
     <div className="fullpage-3d-backdrop" aria-hidden="true">
       <Canvas
-        dpr={[1, 1.35]}
+        dpr={getPreferredCanvasDpr()}
         camera={{ position: [0, 0, 4.4], fov: 50, near: 0.1, far: 40 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         style={{ width: '100%', height: '100%', display: 'block' }}

@@ -22,6 +22,7 @@ import { MissMinutes3D, MissMinutesProp } from '../../../scenes/MissMinutes/Miss
 import { MissMinutesFallback, RuleCornerHologram } from '../../character/MissMinutesFallback';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
 import { soundEngine } from '../../audio/soundEngine';
+import { getPreferredCanvasDpr } from '../../../utils/webgl';
 
 function formatHours(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -40,7 +41,7 @@ function HologramInspectorCanvas({
 }) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={getPreferredCanvasDpr()}
       camera={{ position: [0, 0.25, 3.25], fov: 40 }}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%' }}

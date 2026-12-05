@@ -9,6 +9,7 @@ import { MissMinutes3D, MissMinutesAnimationState } from '../../../scenes/MissMi
 import { MissMinutesFallback } from '../../character/MissMinutesFallback';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
 import { soundEngine } from '../../audio/soundEngine';
+import { getPreferredCanvasDpr } from '../../../utils/webgl';
 
 function SignatureCabinetScene({
   openProgress,
@@ -259,7 +260,7 @@ export function LostAndFoundSection({ webglSupported }: { webglSupported: boolea
             <WebGLErrorBoundary fallback={<div className="cabinet-fallback-card">Drawer 25 · {pct}% Open</div>}>
               <Canvas
                 shadows
-                dpr={[1, 1.5]}
+                dpr={getPreferredCanvasDpr()}
                 camera={{ position: [0, 0.25, 4.1], fov: 40 }}
                 gl={{ alpha: true, antialias: true }}
                 style={{ width: '100%', height: '100%' }}

@@ -8,6 +8,7 @@ import { MissMinutes3D } from '../../../scenes/MissMinutes/MissMinutes3D';
 import { MissMinutesFallback } from '../../character/MissMinutesFallback';
 import { WebGLErrorBoundary } from '../../ui/WebGLErrorBoundary';
 import { soundEngine } from '../../audio/soundEngine';
+import { getPreferredCanvasDpr } from '../../../utils/webgl';
 
 function HeroOfficeScene({
   reducedMotion,
@@ -295,7 +296,7 @@ export function HeroSection({ webglSupported, headingRef, introOpen }: HeroSecti
               }
             >
               <Canvas
-                dpr={[1, 1.5]}
+                dpr={getPreferredCanvasDpr()}
                 camera={{ position: [0, 0.15, 4.35], fov: 42 }}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
                 style={{ width: '100%', height: '100%' }}

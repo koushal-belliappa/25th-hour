@@ -273,7 +273,7 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
     expect(screen.getByRole('button', { name: /Hear Miss Minutes/i })).toBeInTheDocument();
   });
 
-  it('pops Miss Minutes out from the homepage left, right, top, and bottom edges', async () => {
+  it('pops Miss Minutes out from the homepage left, right, top, and bottom edges in animated CRT mode without comments', async () => {
     vi.useFakeTimers();
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Skip Introduction/i }));
@@ -281,22 +281,32 @@ describe('THE 25TH HOUR — Full Specification Suite', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1300);
     });
-    expect(screen.getByText('MISS MINUTES · RIGHT EDGE')).toBeInTheDocument();
+    const cameoAside = screen.getByLabelText('Miss Minutes edge cameo');
+    expect(cameoAside).toHaveAttribute('data-edge', 'right');
+    expect(cameoAside.querySelector('.tva-crt-monitor.is-animated-cameo')).toBeInTheDocument();
+    expect(cameoAside.querySelector('[data-crt-animated="true"]')).toBeInTheDocument();
+    expect(cameoAside.querySelector('.edge-cameo-bubble')).toBeNull();
+    expect(cameoAside.querySelector('.edge-cameo-text')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Pop another edge/i }));
-    expect(screen.getByText('MISS MINUTES · LEFT EDGE')).toBeInTheDocument();
+    const triggerBtn = screen.getByRole('button', {
+      name: /Miss Minutes CRT monitor cameo/i,
+    });
+    fireEvent.click(triggerBtn);
+    expect(cameoAside).toHaveAttribute('data-edge', 'left');
 
-    fireEvent.click(screen.getByRole('button', { name: /Pop another edge/i }));
-    expect(screen.getByText('MISS MINUTES · TOP EDGE')).toBeInTheDocument();
+    fireEvent.click(triggerBtn);
+    expect(cameoAside).toHaveAttribute('data-edge', 'top');
 
-    fireEvent.click(screen.getByRole('button', { name: /Pop another edge/i }));
-    expect(screen.getByText('MISS MINUTES · BOTTOM EDGE')).toBeInTheDocument();
+    fireEvent.click(triggerBtn);
+    expect(cameoAside).toHaveAttribute('data-edge', 'bottom');
 
     fireEvent.click(screen.getByRole('button', { name: /Tuck Miss Minutes back/i }));
-    expect(screen.getByLabelText('Miss Minutes edge cameo')).toHaveAttribute('aria-hidden', 'true');
+    expect(cameoAside).toHaveAttribute('aria-hidden', 'true');
 
-    // Trying to seal an empty Time Capsule note triggers her stern protocol reaction
+    // Trying to seal an empty Time Capsule note triggers stern edge CRT cameo (without comment lines) & inline form feedback
     fireEvent.click(screen.getByRole('button', { name: /SEAL MY PROMISE/i }));
-    expect(screen.getByText(/stamp an empty envelope/i)).toBeInTheDocument();
+    expect(screen.getByText(/Write a personal promise on the page before sealing/i)).toBeInTheDocument();
+    expect(cameoAside).toHaveClass('is-stern');
+    expect(cameoAside).toHaveAttribute('aria-hidden', 'false');
   });
 });
