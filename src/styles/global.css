@@ -29,10 +29,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--color-vintage-cream);
-  background:
-    radial-gradient(circle at 22% 8%, rgba(25, 59, 45, 0.42) 0%, transparent 48%),
-    radial-gradient(circle at 82% 28%, rgba(212, 166, 78, 0.08) 0%, transparent 45%),
-    var(--color-midnight-pine);
+  background: #0b0a09;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1202,7 +1199,8 @@ textarea {
 
 .workshop-chapter-section {
   padding: clamp(3.4rem, 7vw, 5.8rem) 0;
-  border-top: 1px solid var(--color-gold-dim);
+  border-top: 1px solid rgba(255, 183, 3, 0.16);
+  background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.045), transparent 52%);
   perspective: 1400px;
 }
 
@@ -1269,8 +1267,9 @@ textarea {
   padding: clamp(2.6rem, 6vw, 4.8rem) 0 clamp(3rem, 7vw, 5rem);
   perspective: 1400px;
   background:
-    radial-gradient(circle at 75% 40%, rgba(255, 150, 53, 0.12) 0%, transparent 48%),
-    linear-gradient(180deg, rgba(9, 28, 23, 0.56), rgba(8, 13, 11, 0.44));
+    radial-gradient(circle at 75% 40%, rgba(16, 185, 129, 0.09) 0%, transparent 46%),
+    radial-gradient(circle at 24% 62%, rgba(255, 107, 0, 0.08) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(11, 10, 9, 0.22), rgba(11, 10, 9, 0.36));
 }
 
 .hero-office-grid {

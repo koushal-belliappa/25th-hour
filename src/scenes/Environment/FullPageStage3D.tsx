@@ -1,77 +1,27 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { MissMinutes3D } from '../MissMinutes/MissMinutes3D';
 import { getPreferredCanvasDpr } from '../../utils/webgl';
 
 interface FullPageStage3DProps {
   reducedMotion: boolean;
 }
 
-/** Single lightweight procedural toothed gear mesh group for corridor depth */
-function CorridorGear({
-  position,
-  radius,
-  teeth,
-  color,
-  rotationOffset,
-  gearRefs,
-  index,
-}: {
-  position: [number, number, number];
-  radius: number;
-  teeth: number;
-  color: string;
-  rotationOffset: [number, number, number];
-  gearRefs: React.MutableRefObject<Array<THREE.Group | null>>;
-  index: number;
-}) {
-  const angles = useMemo(
-    () => Array.from({ length: teeth }, (_, i) => (i / teeth) * Math.PI * 2),
-    [teeth]
-  );
+const LOOM_COLOR_EMERALD = new THREE.Color('#10b981');
+const LOOM_COLOR_AMBER = new THREE.Color('#ff8c00');
+const LOOM_COLOR_GOLD = new THREE.Color('#ffb703');
 
-  return (
-    <group
-      ref={(el) => {
-        gearRefs.current[index] = el;
-      }}
-      position={position}
-      rotation={rotationOffset}
-    >
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[radius, radius, 0.08, 20]} />
-        <meshStandardMaterial color={color} metalness={0.82} roughness={0.28} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[radius * 0.56, radius * 0.56, 0.09, 16]} />
-        <meshStandardMaterial color="#071712" metalness={0.4} roughness={0.5} />
-      </mesh>
-      {angles.map((a, idx) => (
-        <mesh
-          key={idx}
-          position={[Math.cos(a) * (radius + 0.05), Math.sin(a) * (radius + 0.05), 0]}
-          rotation={[0, 0, a]}
-        >
-          <boxGeometry args={[0.1, radius * 0.24, 0.075]} />
-          <meshStandardMaterial color={color} metalness={0.85} roughness={0.24} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
+function TemporalLoomScene({ reducedMotion }: { reducedMotion: boolean }) {
   const scrollTargetRef = useRef(0);
   const smoothScrollRef = useRef(0);
   const lastScrollYRef = useRef(0);
   const scrollVelRef = useRef(0);
 
-  const ringRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const gearRefs = useRef<Array<THREE.Group | null>>([]);
-  const heroClockRef = useRef<THREE.Group>(null);
-  const miniHoloRef = useRef<THREE.Group>(null);
-  const particlesRef = useRef<THREE.Points>(null);
+  const ringRefs = useRef<Array<THREE.Group | null>>([]);
+  const shardRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const heroLoomHubRef = useRef<THREE.Group>(null);
+  const goldParticlesRef = useRef<THREE.Points>(null);
+  const emeraldParticlesRef = useRef<THREE.Points>(null);
   const keyLightRef = useRef<THREE.PointLight>(null);
 
   useEffect(() => {
@@ -98,52 +48,123 @@ function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
     };
   }, []);
 
-  // 11 Chapter Astrolabe Gates spaced evenly along the temporal flight corridor
-  const gates = useMemo(
+  // Build 3D Sacred Timeline Loom spine + 6 branching Loki emerald filaments
+  const {
+    spineGeoA,
+    spineGeoB,
+    branchGeos,
+    shardGeometries,
+  } = useMemo(() => {
+    const ptsA: THREE.Vector3[] = [];
+    const ptsB: THREE.Vector3[] = [];
+    for (let i = 0; i <= 48; i += 1) {
+      const f = i / 48;
+      const z = 4 - f * 52;
+      const angle = f * Math.PI * 5;
+      ptsA.push(new THREE.Vector3(Math.cos(angle) * 0.42, Math.sin(angle) * 0.34, z));
+      ptsB.push(
+        new THREE.Vector3(
+          Math.cos(angle + Math.PI) * 0.42,
+          Math.sin(angle + Math.PI) * 0.34,
+          z
+        )
+      );
+    }
+
+    const sGeoA = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), 120, 0.032, 8, false);
+    const sGeoB = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), 120, 0.026, 8, false);
+
+    // Six graceful emerald temporal branches arcing outward off the Sacred Timeline spine
+    const branches = Array.from({ length: 6 }, (_, idx) => {
+      const startZ = 0.5 - idx * 7.8;
+      const side = idx % 2 === 0 ? 1 : -1;
+      const yLift = ((idx % 3) - 1) * 0.9;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, startZ),
+        new THREE.Vector3(side * 1.1, yLift * 0.5, startZ - 2.2),
+        new THREE.Vector3(side * 2.55, yLift * 1.15, startZ - 4.8),
+        new THREE.Vector3(side * 3.85, yLift * 1.4, startZ - 8.2),
+      ]);
+      return new THREE.TubeGeometry(curve, 36, 0.022, 8, false);
+    });
+
+    const prism = new THREE.OctahedronGeometry(0.16, 0);
+    return {
+      spineGeoA: sGeoA,
+      spineGeoB: sGeoB,
+      branchGeos: branches,
+      shardGeometries: prism,
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      spineGeoA.dispose();
+      spineGeoB.dispose();
+      branchGeos.forEach((g) => g.dispose());
+      shardGeometries.dispose();
+    };
+  }, [spineGeoA, spineGeoB, branchGeos, shardGeometries]);
+
+  // 12 Loom Aperture Containment Rings down the temporal corridor
+  const apertureGates = useMemo(
     () =>
-      Array.from({ length: 11 }, (_, idx) => ({
-        z: -idx * 4.1 - 1.5,
-        radius: 3.15 + (idx % 3) * 0.42,
-        tiltX: (idx % 2 === 0 ? 1 : -1) * 0.14,
-        tiltY: ((idx % 4) - 1.5) * 0.1,
-        emissive: idx % 3 === 1 ? '#ff9635' : '#d4a64e',
+      Array.from({ length: 12 }, (_, idx) => ({
+        z: -idx * 3.9 - 1.2,
+        radius: 2.95 + (idx % 3) * 0.48,
+        tiltX: (idx % 2 === 0 ? 1 : -1) * 0.16,
+        tiltY: ((idx % 4) - 1.5) * 0.11,
+        emeraldAccent: idx % 2 === 0,
       })),
     []
   );
 
-  // 16 Flanking Parallax Clockwork Gears along depth
-  const gears = useMemo(
+  // 28 Floating Chrono-Crystal Shards along the emerald & amber branches
+  const floatingShards = useMemo(
     () =>
-      Array.from({ length: 16 }, (_, idx) => {
+      Array.from({ length: 28 }, (_, idx) => {
         const side = idx % 2 === 0 ? -1 : 1;
+        const ringR = 1.9 + (idx % 5) * 0.62;
+        const a = idx * 0.85;
         return {
           position: [
-            side * (3.65 + (idx % 3) * 0.85),
-            ((idx % 5) - 2) * 0.95,
-            -idx * 2.9 - 1.2,
+            Math.cos(a) * ringR + side * 0.35,
+            Math.sin(a) * (ringR * 0.68),
+            1.5 - idx * 1.72,
           ] as [number, number, number],
-          radius: 0.45 + (idx % 3) * 0.2,
-          teeth: 10 + (idx % 3) * 2,
-          color: idx % 2 === 0 ? '#d4a64e' : '#b87333',
-          rotationOffset: [0.18 * side, -0.35 * side, idx * 0.4] as [number, number, number],
+          scale: 0.7 + (idx % 4) * 0.25,
+          isEmerald: idx % 3 !== 0,
+          speed: 0.35 + (idx % 5) * 0.12,
         };
       }),
     []
   );
 
-  // 420-particle 3D helical time stream spanning Z = +4 down to Z = -46
-  const streamPositions = useMemo(() => {
-    const count = 420;
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      const f = i / count;
-      const angle = f * Math.PI * 22;
-      const radius = 1.4 + (i % 9) * 0.55;
-      arr[i * 3] = Math.cos(angle) * radius;
-      arr[i * 3 + 1] = Math.sin(angle) * radius * 0.72;
-      arr[i * 3 + 2] = 4.5 - f * 52;
+  // Dual Particle Streams: Gold Sacred Timeline dust + Loki Emerald Breach sparks
+  const { goldPositions, emeraldPositions } = useMemo(() => {
+    const goldCount = 320;
+    const gold = new Float32Array(goldCount * 3);
+    for (let i = 0; i < goldCount; i += 1) {
+      const f = i / goldCount;
+      const angle = f * Math.PI * 24;
+      const radius = 0.7 + (i % 8) * 0.52;
+      gold[i * 3] = Math.cos(angle) * radius;
+      gold[i * 3 + 1] = Math.sin(angle) * radius * 0.72;
+      gold[i * 3 + 2] = 5 - f * 54;
     }
-    return arr;
+
+    const emeraldCount = 240;
+    const emerald = new Float32Array(emeraldCount * 3);
+    for (let i = 0; i < emeraldCount; i += 1) {
+      const f = i / emeraldCount;
+      const angle = -f * Math.PI * 18 + 1.1;
+      const radius = 1.45 + (i % 7) * 0.58;
+      emerald[i * 3] = Math.cos(angle) * radius;
+      emerald[i * 3 + 1] = Math.sin(angle) * radius * 0.78;
+      emerald[i * 3 + 2] = 4.5 - f * 52;
+    }
+
+    return { goldPositions: gold, emeraldPositions: emerald };
   }, []);
 
   useFrame((state, delta) => {
@@ -162,83 +183,74 @@ function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
     const prog = smoothScrollRef.current;
     const boost = reducedMotion ? 0 : scrollVelRef.current;
 
-    const px = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.65;
-    const py = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.y, -1, 1) * 0.38;
+    const px = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.72;
+    const py = reducedMotion ? 0 : THREE.MathUtils.clamp(state.pointer.y, -1, 1) * 0.42;
 
-    // 0.0 -> 0.28 scroll band: Camera orbits 90 degrees around the 3D clock & shrinks Miss Minutes
-    // into a miniature corner hologram before gliding through the temporal corridor!
-    const orbitPhase = Math.min(1, prog / 0.28);
-    const orbitRad = orbitPhase * (Math.PI * 0.5);
-    const orbitDist = 5.4;
-    const corridorProg = Math.max(0, (prog - 0.16) / 0.84);
+    // Graceful helical flight smoothly following the Sacred Timeline Loom down the page
+    const heroOrbitPhase = Math.min(1, prog / 0.22);
+    const orbitRad = heroOrbitPhase * (Math.PI * 0.42);
+    const swayX = reducedMotion ? 0 : Math.sin(prog * Math.PI * 4.0) * 0.72 + Math.sin(t * 0.25) * 0.14;
+    const swayY = reducedMotion ? 0 : Math.cos(prog * Math.PI * 3.0) * 0.42 + Math.cos(t * 0.3) * 0.1;
 
-    const swayX = reducedMotion ? 0 : Math.sin(corridorProg * Math.PI * 3.5) * 0.55;
-    const swayY = reducedMotion ? 0 : Math.cos(corridorProg * Math.PI * 2.5) * 0.35;
+    const camX = Math.sin(orbitRad) * 2.1 * (1 - prog * 0.85) + swayX + px;
+    const camY = swayY + py;
+    const camZ = THREE.MathUtils.lerp(4.6, -42.5, prog);
 
-    const orbitCamX = Math.sin(orbitRad) * orbitDist * (1 - corridorProg * 0.72);
-    const camZ =
-      prog < 0.28
-        ? THREE.MathUtils.lerp(4.4, 0.2, orbitPhase)
-        : THREE.MathUtils.lerp(0.2, -41.5, corridorProg);
-
-    cam.position.x = THREE.MathUtils.damp(cam.position.x, orbitCamX + swayX + px, 4.5, dt);
-    cam.position.y = THREE.MathUtils.damp(cam.position.y, swayY + py, 4.5, dt);
+    cam.position.x = THREE.MathUtils.damp(cam.position.x, camX, 4.5, dt);
+    cam.position.y = THREE.MathUtils.damp(cam.position.y, camY, 4.5, dt);
     cam.position.z = THREE.MathUtils.damp(cam.position.z, camZ, 4.5, dt);
 
-    const lookX = prog < 0.28 ? 0 : swayX * 0.35;
-    const lookZ = prog < 0.28 ? -1.4 : camZ - 7.5;
-    cam.lookAt(lookX, swayY * 0.35, lookZ);
+    const lookAheadZ = camZ - 8.5;
+    cam.lookAt(swayX * 0.38, swayY * 0.32, lookAheadZ);
 
     if (!reducedMotion) {
-      cam.rotation.z = THREE.MathUtils.damp(cam.rotation.z, -px * 0.045, 5, dt);
-    }
-
-    if (heroClockRef.current && !reducedMotion) {
-      heroClockRef.current.rotation.z = t * 0.18;
-      heroClockRef.current.rotation.y = orbitRad * 0.35 + px * 0.18;
-    }
-
-    if (miniHoloRef.current) {
-      const targetScale = THREE.MathUtils.lerp(0.86, 0.34, orbitPhase);
-      const s = THREE.MathUtils.damp(miniHoloRef.current.scale.x, targetScale, 5.5, dt);
-      miniHoloRef.current.scale.setScalar(s);
-      miniHoloRef.current.position.x = THREE.MathUtils.damp(
-        miniHoloRef.current.position.x,
-        THREE.MathUtils.lerp(-0.4, 1.85, orbitPhase),
-        5,
+      cam.rotation.z = THREE.MathUtils.damp(
+        cam.rotation.z,
+        -px * 0.055 - Math.cos(prog * Math.PI * 4) * 0.04,
+        4.5,
         dt
       );
-      miniHoloRef.current.position.y = THREE.MathUtils.damp(
-        miniHoloRef.current.position.y,
-        THREE.MathUtils.lerp(-0.55, 1.05, orbitPhase),
-        5,
-        dt
-      );
+    }
+
+    if (heroLoomHubRef.current && !reducedMotion) {
+      heroLoomHubRef.current.rotation.z = t * 0.22;
+      heroLoomHubRef.current.rotation.y = Math.sin(t * 0.28) * 0.35 + px * 0.2;
     }
 
     if (keyLightRef.current) {
-      keyLightRef.current.position.set(cam.position.x * 0.6, cam.position.y + 1.2, camZ - 5.5);
-      // Warm orange pulse near portals & late chapters, calm brass glow elsewhere
-      const warmWave = 0.5 + 0.5 * Math.sin(prog * Math.PI * 4);
-      keyLightRef.current.intensity = 14 + warmWave * 10;
+      keyLightRef.current.position.set(cam.position.x * 0.55, cam.position.y + 1.0, camZ - 5.5);
+      // Morph light color across scroll: Loki Emerald -> TVA Amber -> Warm Gold Equilibrium
+      if (prog < 0.35) {
+        keyLightRef.current.color.lerpColors(LOOM_COLOR_EMERALD, LOOM_COLOR_AMBER, prog / 0.35);
+      } else if (prog < 0.75) {
+        keyLightRef.current.color.lerpColors(LOOM_COLOR_AMBER, LOOM_COLOR_GOLD, (prog - 0.35) / 0.4);
+      } else {
+        keyLightRef.current.color.lerpColors(LOOM_COLOR_GOLD, LOOM_COLOR_EMERALD, (prog - 0.75) / 0.25);
+      }
+      keyLightRef.current.intensity = 16 + boost * 3.5 + Math.sin(t * 1.4) * 2.5;
     }
 
     if (!reducedMotion) {
-      ringRefs.current.forEach((mesh, idx) => {
-        if (!mesh) return;
-        const dir = idx % 2 === 0 ? 1 : -1;
-        mesh.rotation.z = t * 0.14 * dir + prog * 2.4 * dir;
-        mesh.rotation.x = gates[idx].tiltX + Math.sin(t * 0.5 + idx) * 0.08;
-      });
-
-      gearRefs.current.forEach((grp, idx) => {
+      ringRefs.current.forEach((grp, idx) => {
         if (!grp) return;
         const dir = idx % 2 === 0 ? 1 : -1;
-        grp.rotation.z += dt * (0.28 + boost * 0.45) * dir;
+        grp.rotation.z = t * (0.12 + idx * 0.01) * dir + prog * 2.8 * dir;
+        grp.rotation.x = apertureGates[idx].tiltX + Math.sin(t * 0.45 + idx) * 0.1;
       });
 
-      if (particlesRef.current) {
-        particlesRef.current.rotation.z = t * 0.055 + prog * 1.4;
+      shardRefs.current.forEach((shard, idx) => {
+        if (!shard) return;
+        const meta = floatingShards[idx];
+        shard.rotation.y += dt * meta.speed * (1 + boost);
+        shard.rotation.x += dt * meta.speed * 0.65;
+        shard.position.y = meta.position[1] + Math.sin(t * 1.2 + idx) * 0.18;
+      });
+
+      if (goldParticlesRef.current) {
+        goldParticlesRef.current.rotation.z = t * 0.06 + prog * 1.6;
+      }
+      if (emeraldParticlesRef.current) {
+        emeraldParticlesRef.current.rotation.z = -t * 0.075 - prog * 1.9;
       }
     }
   });
@@ -246,82 +258,162 @@ function TemporalCorridorScene({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <>
       <color attach="background" args={['#0b0a09']} />
-      <fog attach="fog" args={['#0b0a09', 4.5, 22]} />
+      <fog attach="fog" args={['#0b0a09', 5, 25]} />
 
-      <ambientLight intensity={0.45} color="#b8ccb8" />
-      <pointLight ref={keyLightRef} position={[0, 1, 0]} intensity={16} color="#ff8c00" />
-      <directionalLight position={[4, 6, 4]} intensity={0.85} color="#f4e7ce" />
+      <ambientLight intensity={0.44} color="#d6c5ae" />
+      <pointLight ref={keyLightRef} position={[0, 1, 0]} intensity={18} color="#10b981" />
+      <directionalLight position={[4, 6, 4]} intensity={0.9} color="#ffe5b4" />
 
-      {/* Hero-to-Rules Scroll Morph: 3D Chrono-Clock + Shrinking Corner Hologram Miss Minutes */}
-      <group ref={heroClockRef} position={[0, 0, -1.4]}>
+      {/* Entrance Loom Ring Aperture at Z = -1.2 */}
+      <group ref={heroLoomHubRef} position={[0, 0.1, -1.2]}>
         <mesh>
-          <torusGeometry args={[1.95, 0.06, 16, 64]} />
-          <meshPhysicalMaterial color="#181411" roughness={0.16} transparent opacity={0.45} />
+          <torusGeometry args={[2.05, 0.055, 16, 64]} />
+          <meshPhysicalMaterial color="#181411" roughness={0.14} transparent opacity={0.48} />
         </mesh>
         <mesh>
-          <torusGeometry args={[2.02, 0.015, 10, 64]} />
-          <meshStandardMaterial color="#ff9e00" emissive="#ff6b00" emissiveIntensity={0.45} metalness={0.85} roughness={0.22} />
-        </mesh>
-        <group ref={miniHoloRef} position={[-0.4, -0.55, 0.45]} scale={0.86}>
-          <MissMinutes3D
-            animationState="Pointing"
-            displayMode="hologram"
-            trackCursor
-            reducedMotion={reducedMotion}
+          <torusGeometry args={[2.12, 0.018, 10, 64]} />
+          <meshStandardMaterial
+            color="#10b981"
+            emissive="#10b981"
+            emissiveIntensity={0.68}
+            metalness={0.85}
+            roughness={0.2}
           />
-        </group>
+        </mesh>
+        <mesh rotation={[Math.PI * 0.18, 0.35, 0]}>
+          <torusGeometry args={[1.72, 0.015, 10, 64]} />
+          <meshStandardMaterial
+            color="#ffb703"
+            emissive="#ff6b00"
+            emissiveIntensity={0.55}
+            metalness={0.88}
+            roughness={0.22}
+          />
+        </mesh>
       </group>
 
-      {/* 11 Rotating Astrolabe Portal Gates */}
-      {gates.map((g, idx) => (
-        <mesh
+      {/* Intertwined Sacred Timeline Golden Loom Filaments */}
+      <mesh geometry={spineGeoA}>
+        <meshStandardMaterial
+          color="#ffb703"
+          emissive="#ff8c00"
+          emissiveIntensity={0.95}
+          roughness={0.22}
+        />
+      </mesh>
+      <mesh geometry={spineGeoB}>
+        <meshStandardMaterial
+          color="#ff6b00"
+          emissive="#ff6b00"
+          emissiveIntensity={0.72}
+          roughness={0.28}
+        />
+      </mesh>
+
+      {/* Loki Emerald Magic Temporal Branches */}
+      {branchGeos.map((geo, idx) => (
+        <mesh key={idx} geometry={geo}>
+          <meshStandardMaterial
+            color="#34d399"
+            emissive="#10b981"
+            emissiveIntensity={1.05}
+            transparent
+            opacity={0.82}
+            roughness={0.2}
+          />
+        </mesh>
+      ))}
+
+      {/* 12 Concentric Obsidian-Glass + Brushed-Brass/Emerald Loom Aperture Gates */}
+      {apertureGates.map((g, idx) => (
+        <group
           key={idx}
           ref={(el) => {
             ringRefs.current[idx] = el;
           }}
           position={[0, 0, g.z]}
-          rotation={[g.tiltX, g.tiltY, idx * 0.35]}
+          rotation={[g.tiltX, g.tiltY, idx * 0.32]}
         >
-          <torusGeometry args={[g.radius, 0.038, 12, 64]} />
+          <mesh>
+            <torusGeometry args={[g.radius, 0.042, 12, 64]} />
+            <meshPhysicalMaterial
+              color="#1b1815"
+              roughness={0.18}
+              metalness={0.35}
+              transparent
+              opacity={0.62}
+            />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[g.radius + 0.05, 0.014, 10, 64]} />
+            <meshStandardMaterial
+              color={g.emeraldAccent ? '#10b981' : '#d4a64e'}
+              emissive={g.emeraldAccent ? '#10b981' : '#ff6b00'}
+              emissiveIntensity={0.48}
+              metalness={0.86}
+              roughness={0.22}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* 28 Floating Emerald & Amber Temporal Crystal Prisms */}
+      {floatingShards.map((shard, idx) => (
+        <mesh
+          key={idx}
+          ref={(el) => {
+            shardRefs.current[idx] = el;
+          }}
+          geometry={shardGeometries}
+          position={shard.position}
+          scale={shard.scale}
+        >
           <meshStandardMaterial
-            color="#d4a64e"
-            emissive={g.emissive}
-            emissiveIntensity={0.42}
-            metalness={0.82}
-            roughness={0.26}
+            color={shard.isEmerald ? '#10b981' : '#ffb703'}
+            emissive={shard.isEmerald ? '#059669' : '#ff6b00'}
+            emissiveIntensity={0.78}
+            metalness={0.45}
+            roughness={0.18}
+            transparent
+            opacity={0.82}
           />
         </mesh>
       ))}
 
-      {/* 16 Parallax Flanking Brass Clockwork Gears */}
-      {gears.map((gear, idx) => (
-        <CorridorGear
-          key={idx}
-          index={idx}
-          gearRefs={gearRefs}
-          position={gear.position}
-          radius={gear.radius}
-          teeth={gear.teeth}
-          color={gear.color}
-          rotationOffset={gear.rotationOffset}
-        />
-      ))}
-
-      {/* 420-Particle Helical Time-Dust Stream */}
-      <points ref={particlesRef}>
+      {/* Gold Sacred Timeline Particle Stream */}
+      <points ref={goldParticlesRef}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            count={streamPositions.length / 3}
-            array={streamPositions}
+            count={goldPositions.length / 3}
+            array={goldPositions}
             itemSize={3}
           />
         </bufferGeometry>
         <pointsMaterial
-          color="#f4e7ce"
-          size={0.072}
+          color="#ffb703"
+          size={0.068}
           transparent
-          opacity={0.72}
+          opacity={0.74}
+          sizeAttenuation
+        />
+      </points>
+
+      {/* Counter-Rotating Loki Emerald Magic Sparks */}
+      <points ref={emeraldParticlesRef}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={emeraldPositions.length / 3}
+            array={emeraldPositions}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#10b981"
+          size={0.078}
+          transparent
+          opacity={0.78}
           sizeAttenuation
         />
       </points>
@@ -334,11 +426,11 @@ export function FullPageStage3D({ reducedMotion }: FullPageStage3DProps) {
     <div className="fullpage-3d-backdrop" aria-hidden="true">
       <Canvas
         dpr={getPreferredCanvasDpr()}
-        camera={{ position: [0, 0, 4.4], fov: 50, near: 0.1, far: 40 }}
+        camera={{ position: [0, 0, 4.6], fov: 50, near: 0.1, far: 42 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
-        <TemporalCorridorScene reducedMotion={reducedMotion} />
+        <TemporalLoomScene reducedMotion={reducedMotion} />
       </Canvas>
     </div>
   );
